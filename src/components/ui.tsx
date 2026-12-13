@@ -9,7 +9,7 @@ type Variant = "primary" | "secondary" | "danger" | "ghost" | "link";
 
 const btn: Record<Variant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700 focus-visible:bg-brand-700 shadow-sm",
-  secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:bg-slate-50",
+  secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:bg-slate-50 dark:bg-[rgb(255_255_255/0.045)] dark:hover:bg-[rgb(255_255_255/0.08)]",
   danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:bg-red-700",
   ghost: "text-slate-600 hover:bg-slate-100 focus-visible:bg-slate-100",
   link: "text-brand-600 hover:underline focus-visible:underline px-1",
@@ -79,7 +79,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
         return (
           <button key={t.key} role="tab" aria-selected={on} type="button" onClick={() => onChange(t.key)}
             className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold outline-none transition
-              focus-visible:ring-2 focus-visible:ring-brand-500 ${on ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+              focus-visible:ring-2 focus-visible:ring-brand-500 ${on ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:bg-[rgb(255_255_255/0.045)] dark:hover:bg-[rgb(255_255_255/0.08)]"}`}>
             {t.label}
             {t.count !== undefined && <span className={on ? "text-white/90" : "text-slate-500"}>{t.count}</span>}
           </button>
@@ -201,7 +201,7 @@ export function Modal({ open, title, subtitle, onClose, children, footer, wide }
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className={`max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
         <div className="flex items-start justify-between gap-4 px-6 pt-6">
           <div>
@@ -250,7 +250,7 @@ export function Toast({ message, onDone }: { message: string; onDone: () => void
   }, [message, onDone]);
   if (!message) return null;
   return (
-    <div role="status" className="fixed bottom-4 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg">
+    <div role="status" className="fixed bottom-4 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl bg-[#0f172a] px-4 py-3 text-sm font-medium text-white shadow-lg ring-1 ring-white/10">
       {message}
     </div>
   );

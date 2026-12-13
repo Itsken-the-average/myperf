@@ -12,8 +12,8 @@ rates themself. The Dean gives the final Q, E, T rating, and the OHRM validates 
 | Course | CCC 181 Applications Development and Emerging Technologies, Final Project |
 | Scope | Frontend only, aligned with our SRS (MyPerf SRS v0.6) |
 | Data | Mock (sample) data only. No backend or database. |
-| Live link | myperf-taupe.vercel.app |
-| Repository | https://github.com/Itsken-the-average/myperf |
+| Live link | _Add the Vercel production link here after the first deployment_ |
+| Repository | _Add the GitHub repository link here_ |
 
 ## Team
 
@@ -39,7 +39,7 @@ rates themself. The Dean gives the final Q, E, T rating, and the OHRM validates 
 
 | Role (SRS user class) | Screens | SRS modules |
 |---|---|---|
-| All users | Login with employee ID, Remember me, Forgot password, My profile, Change password, Log out with a Yes / No warning, Notifications | FR-AUTH, FR-USER, FR-NTF |
+| All users | Login with employee ID, Remember me, Forgot password, My profile, Change password, Appearance (Light mode / Dark mode, saved in the browser), Log out with a Yes / No warning, Notifications | FR-AUTH, FR-USER, FR-NTF |
 | OHRM (Administrator) | Dashboard (submission chart), Templates (load and release the fixed OPCR and IPCR templates), Deadlines (OPCR lock date, IPCR deadline, SPMS calendar), Submissions (on time, late, not submitted, reminders), Flagged Items, Appeals, Reports (validate ratings, cap check, release ratings, summary list, office performance, top performers) | FR-TMPL, FR-MON, FR-CONS, FR-REP, FR-RATE |
 | OME | Dashboard, OPCR Entry (enter each office's OPCR from the APCR), Check OPCRs (Dean's edits), Office Assessment (office rating that becomes the cap) | FR-OPCR, FR-RATE |
 | Dean / Head of Office | Dashboard, Office OPCR, Cascade IPCRs (prepare each IPCR from the OPCR), Requests (task picks and target changes), Rate IPCRs (Q, E, T, feedback, send to the OHRM) | FR-CASC, FR-REV, FR-RATE |
@@ -161,7 +161,7 @@ src/
   types.ts                 shared types
   nav.ts                   sidebar menu per role
   lib/rating.ts            Q-E-T rating math and adjectival rating
-  store/                   AuthContext (login) and AppStore (demo state)
+  store/                   AuthContext (login), AppStore (demo state), ThemeContext (light / dark mode)
   components/              Layout (sidebar), ui (buttons, tables, dialogs, states), form tables
   pages/                   shared pages and one folder per role
 public/                    logo
