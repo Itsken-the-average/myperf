@@ -6,6 +6,16 @@
     <meta name="description" content="MyPerf: OPCR and IPCR cascader platform for MSU at Naawan" />
     <link rel="icon" type="image/png" href="/msun-logo.png" />
     <title>MyPerf | MSU at Naawan</title>
+    <script>
+      // Apply the saved Dark choice before the page draws (no flash), but never on the
+      // login page: it is always light. Dark is only used when someone is logged in.
+      try {
+        var loggedIn = sessionStorage.getItem("myperf_user") || localStorage.getItem("myperf_user");
+        if (localStorage.getItem("myperf_theme") === "dark" && loggedIn && location.pathname !== "/login") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
