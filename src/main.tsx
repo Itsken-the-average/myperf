@@ -6,7 +6,6 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
 import App from "./App";
 import { AuthProvider } from "./store/AuthContext";
-import { AppStoreProvider } from "./store/AppStore";
 import { ThemeProvider } from "./store/ThemeContext";
 
 createRoot(document.getElementById("root")!).render(
@@ -14,9 +13,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <ThemeProvider>
       <AuthProvider>
-        <AppStoreProvider>
-          <App />
-        </AppStoreProvider>
+        <App />
       </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
