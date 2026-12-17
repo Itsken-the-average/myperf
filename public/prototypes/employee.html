@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyPerf · Employee</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--blue50:#eff6ff;--page:#f8fafc;--b:#e2e8f0;--b3:#cbd5e1;--ink:#0f172a;--s800:#1e293b;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s100:#f1f5f9;--red:#dc2626;--green:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--page);color:var(--ink);display:flex;min-height:100vh}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+/* sidebar */
+aside{width:256px;background:#fff;border-right:1px solid var(--b);display:flex;flex-direction:column;padding:16px 12px;position:fixed;top:0;bottom:0}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 4px 20px}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--s100);border:1px solid var(--b3);font-size:8px;color:var(--s500);display:grid;place-items:center}
+.brand b{font-size:19px;color:var(--blue)}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;background:var(--blue50);color:var(--blue);font-weight:500;font-size:14px;border-left:3px solid var(--blue)}
+.user{margin-top:auto;border:1px solid var(--b);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:12px;position:relative;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.user .n{font-size:14px;font-weight:600}.user .r{font-size:12px;color:var(--s500)}
+.menu{position:absolute;bottom:62px;left:0;right:0;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0f172a1f;padding:6px;display:none}
+.menu.on{display:block}.menu div{padding:9px 10px;border-radius:6px;font-size:14px;display:flex;gap:10px;align-items:center}.menu div:hover{background:var(--s100)}
+/* main */
+main{margin-left:256px;flex:1;padding:28px 32px 40px;max-width:1184px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px}
+.pill{font-size:12px;font-weight:600;padding:4px 14px;border-radius:999px}
+.p-draft{background:#fef3c7;color:#92400e}.p-sent{background:#dbeafe;color:#1d4ed8}.p-agreed{background:#dcfce7;color:#15803d}
+.sub{color:var(--s500);font-size:14px;margin-top:8px}
+.toggle{display:flex;background:var(--s100);border:1px solid var(--b);border-radius:10px;padding:3px}
+.toggle button{border:0;background:none;padding:8px 20px;border-radius:7px;font-size:14px;font-weight:500;color:var(--s600);display:flex;gap:8px;align-items:center}
+.toggle button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0f172a1a}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;margin-top:22px;overflow:hidden}
+/* form */
+table.f{width:100%;border-collapse:collapse;font-size:13px}
+.f th{background:var(--page);text-align:left;color:var(--s500);font-weight:600;font-size:12px;padding:15px 10px;border-bottom:1px solid var(--b)}
+.f th:first-child,.f td:first-child{padding-left:20px}
+.f td{padding:9px 10px;border-top:1px solid var(--s100);vertical-align:middle}
+.f tr.sec td{background:#eff6ff80;font-weight:700;color:var(--s800);padding:9px 20px}
+.f input{width:100%;font-family:inherit;font-size:13px;font-weight:500;padding:8px 11px;border:1px solid var(--b3);border-radius:6px;color:var(--ink);background:#fff;outline:none}
+.f input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb26}
+.f input.ed{background:#fef9c3;border-color:#facc15}
+.f input:disabled{background:var(--page);color:var(--s600);border-color:var(--b)}
+.f .meas{color:var(--s500)}
+.f tr.rm td{background:#fef2f2;color:var(--s400)}.f tr.rm .st{text-decoration:line-through}
+.ib{width:33px;height:33px;border:1px solid var(--b3);border-radius:6px;background:#fff;color:#b91c1c;display:grid;place-items:center}
+.ib:hover{background:#fef2f2}.ib:disabled{opacity:.4;cursor:default}
+.tag{font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;background:#fee2e2;color:#b91c1c;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:11px 18px;border-radius:8px;border:1px solid var(--b3);background:#fff;color:var(--s800)}
+.btn.sm{font-size:12px;padding:7px 10px;border-radius:6px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+/* bar */
+.bar{margin-top:16px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:10px 20px;display:flex;align-items:center;gap:12px;min-height:64px}
+.bar .txt{flex:1}.bar .t1{font-weight:600;font-size:14px}.bar .t2{font-size:12px;color:var(--s500);margin-top:2px}
+.bar.blue{background:#eff6ff;border-color:#bfdbfe}.bar.blue .t1{color:#1d4ed8}
+.bar.green{background:#f0fdf4;border-color:#bbf7d0}.bar.green .t1{color:#15803d}
+.demo{font-size:12px;color:var(--blue);background:none;border:1px dashed #93c5fd;border-radius:6px;padding:6px 10px}
+/* excel */
+.xl-file{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--b);font-size:13px;color:var(--s600)}
+.xl-file b{color:var(--ink)}
+.xl-fx{display:flex;border-bottom:1px solid var(--b);font-size:13px}
+.xl-fx .ref{width:70px;padding:7px 10px;border-right:1px solid var(--b);color:var(--s600);font-weight:600}
+.xl-fx .fx{padding:7px 10px;color:var(--s400);font-style:italic;border-right:1px solid var(--b)}
+.xl-fx .val{padding:7px 10px;flex:1}
+.xl-wrap{overflow:auto;max-height:520px}
+table.x{border-collapse:collapse;font-size:12px;min-width:1300px}
+.x th,.x td{border:1px solid var(--b);padding:6px 8px;white-space:nowrap}
+.x thead th{background:var(--s100);color:var(--s500);font-weight:600;position:sticky;top:0;z-index:1}
+.x td.rn{background:var(--s100);color:var(--s500);text-align:center;width:36px}
+.x td[contenteditable=true]{background:#fff;cursor:text}
+.x td[contenteditable=true]:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.x td.ed{background:#fef9c3}
+.x td.lock{color:var(--s500)}
+.x tr.hd td{background:#f8fafc;font-weight:700}
+.x tr.sec td{background:#eff6ff;font-weight:700}
+.x tr.rm td:not(.rn){background:#fef2f2;color:var(--s400);text-decoration:line-through}
+.x tr.tot td{font-weight:700;background:var(--page)}
+/* dialog */
+.ov{position:fixed;inset:0;background:#0f172a73;display:none;place-items:center;z-index:50}
+.ov.on{display:grid}
+.dlg{background:#fff;border-radius:14px;width:460px;padding:26px 28px;box-shadow:0 12px 28px #0f172a33}
+.dh{display:flex;gap:14px;align-items:center}
+.dic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.dh h3{font-size:18px}.dh p{font-size:13px;color:var(--s600);margin-top:2px}
+.dlg label{display:block;font-size:13px;font-weight:600;margin:22px 0 8px}
+.dlg select,.dlg textarea{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--b3);border-radius:8px}
+.dlg textarea{height:80px;resize:none}
+.note{font-size:12px;color:var(--s500);margin-top:14px;line-height:1.5}
+.da{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.tools{display:flex;gap:10px;align-items:center;position:relative}
+.binbtn{width:42px;height:42px;border:1px solid var(--b);border-radius:10px;background:#fff;color:#b91c1c;display:grid;place-items:center}
+.binbtn:hover{background:#fef2f2}.binbtn.plus{color:#16a34a}.binbtn.plus:hover{background:#f0fdf4}.binbtn:disabled{opacity:.4;cursor:default;background:#fff}
+.rmenu{position:absolute;top:50px;left:0;width:210px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0f172a1f;padding:6px;display:none;z-index:20}
+.rmenu.on{display:block}
+.rmenu div{display:flex;gap:10px;align-items:center;padding:10px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer}
+.rmenu div:hover{background:var(--s100)}
+.f tr.add td{background:#f0fdf4}
+.tag.new{background:#dcfce7;color:#15803d}
+.x tr.add td:not(.rn){background:#f0fdf4}
+.dlg input{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--b3);border-radius:8px}
+.grid2{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.dlg .grid2 label{margin-top:16px}
+.binbtn.act{background:#fef2f2;border-color:#fca5a5}.binbtn.plus.act{background:#f0fdf4;border-color:#86efac}
+.f input[type=checkbox]{width:18px;height:18px;accent-color:#dc2626;cursor:pointer}
+.f tr.picked td{background:#fef2f2}
+.secadd{float:right;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#15803d;background:#fff;border:1px dashed #86efac;border-radius:6px;padding:5px 10px;margin:-4px 0}
+.secadd:hover{background:#f0fdf4}
+.nav{cursor:pointer;margin-bottom:4px;border-left:3px solid transparent;background:none;color:var(--s600)}
+.nav.on{background:var(--blue50);color:var(--blue);border-left-color:var(--blue)}
+.nav:not(.on):hover{background:var(--s100)}
+.lockcell{background:var(--page);border:1px solid var(--b);border-radius:6px;padding:8px 11px;color:var(--s600);font-weight:500}
+.assign{min-height:35px;border:1px dashed var(--b3);border-radius:6px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;cursor:pointer;background:#fff}
+.assign:hover{border-color:var(--blue)}
+.assign.ph{color:var(--s400);font-size:13px}
+.assign.done{border-style:solid}
+.assign.ro{cursor:default;border-style:solid;background:var(--page)}
+.chip{font-size:12px;font-weight:600;background:var(--blue50);color:#1d4ed8;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip.all{background:#dcfce7;color:#15803d}
+.pop{position:absolute;width:300px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 12px 28px #0f172a26;z-index:40;display:none}
+.pop.on{display:block}
+.pop .srch{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--b);padding:10px 12px;color:var(--s500)}
+.pop .srch input{border:0;outline:none;font-family:inherit;font-size:14px;flex:1}
+.pop .lst{max-height:260px;overflow:auto;padding:6px}
+.pop label{display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;font-size:14px;cursor:pointer}
+.pop label:hover{background:var(--s100)}
+.pop label input{width:16px;height:16px;accent-color:var(--blue)}
+.pop .av2{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-size:10px;font-weight:700;display:grid;place-items:center}
+.pop .sep{border-top:1px solid var(--b);margin:4px 0}
+.pop .foot{border-top:1px solid var(--b);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--s500)}
+.empty{text-align:center;padding:70px 20px;color:var(--s500)}
+.empty h3{color:var(--ink);font-size:18px;margin:14px 0 6px}
+.emp-top{display:flex;gap:12px;margin-top:22px}
+.searchbox{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--b);border-radius:10px;padding:0 14px;color:var(--s500)}
+.searchbox input{border:0;outline:none;font-family:inherit;font-size:14px;flex:1;padding:12px 0}
+table.e{width:100%;border-collapse:collapse;font-size:14px}
+.e th{background:var(--page);text-align:left;color:var(--s500);font-weight:600;font-size:12px;padding:14px 20px;border-bottom:1px solid var(--b)}
+.e td{padding:12px 20px;border-top:1px solid var(--s100)}
+.e tr:hover td{background:#f8fafc}
+.who{display:flex;align-items:center;gap:12px;font-weight:600}
+.av3{width:34px;height:34px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:700;display:grid;place-items:center}
+.st{display:inline-block;min-width:118px;text-align:center;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px}
+.st-none{background:var(--s100);color:var(--s500)}.st-rec{background:#dbeafe;color:#1d4ed8}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--s600);background:none;border:0;margin-bottom:14px}
+.back:hover{color:var(--blue)}
+.ipcr-meta{display:grid;grid-template-columns:1.5fr 1.4fr 1fr .6fr;border-bottom:1px solid var(--b)}
+.ipcr-meta div{padding:14px 20px;font-size:13px;color:var(--s500);border-right:1px solid var(--b)}
+.ipcr-meta div:last-child{border-right:0}
+.ipcr-meta b{display:block;color:var(--ink);font-size:14px;margin-top:3px}
+table.v{width:100%;border-collapse:collapse;font-size:13px}
+.v th{background:var(--page);text-align:left;color:var(--s500);font-weight:600;font-size:12px;padding:12px 10px;border-bottom:1px solid var(--b);white-space:nowrap}
+.v td{padding:12px 10px;border-top:1px solid var(--s100);color:var(--s800)}
+.v th:first-child,.v td:first-child{padding-left:20px}
+.v tr.sec td{background:#eff6ff80;font-weight:700}
+.v .blank{color:var(--s400);text-align:center}
+.v tr.tot td{background:var(--page);font-weight:700}
+.st-ok{background:#dcfce7;color:#15803d}.st-rev{background:#ffedd5;color:#c2410c}
+.p-rev{background:#ffedd5;color:#c2410c}
+.v tr.ch-del td{background:#fef2f2;color:var(--s400)}.v tr.ch-del td.s{text-decoration:line-through}
+.v tr.ch-add td{background:#f0fdf4}
+.v tr.ch-edit td{background:#fffbeb}
+.old{color:var(--s400);text-decoration:line-through;margin-right:6px}.new{background:#fef9c3;border-radius:4px;padding:2px 6px;font-weight:600}
+.ctag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ctag.edit{background:#fef3c7;color:#92400e}.ctag.del{background:#fee2e2;color:#b91c1c}.ctag.add{background:#dcfce7;color:#15803d}
+.cnote{font-size:12px;color:var(--s600);font-style:italic;margin-top:4px}
+.cnote.none{color:var(--s400)}
+.x tr.ch-del td:not(.rn){background:#fef2f2;color:var(--s400);text-decoration:line-through}
+.x tr.ch-add td:not(.rn){background:#f0fdf4}
+.x td.chg{background:#fef9c3}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--s600);padding:10px 20px;border-bottom:1px solid var(--b)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pbar{height:8px;background:var(--s100);border-radius:99px;overflow:hidden;width:220px}
+.pbar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.pbar.done i{background:var(--green)}
+.prow{cursor:pointer}
+.prow td:first-child .chev{transition:.2s;color:var(--s400)}
+.prow.open td:first-child .chev{transform:rotate(90deg)}
+.sub-t td{background:#f8fafc;padding:0 20px 14px 66px!important;border-top:0!important}
+.tasks{display:grid;gap:6px}
+.task{display:grid;grid-template-columns:90px 1fr 140px 120px;gap:12px;align-items:center;background:#fff;border:1px solid var(--b);border-radius:8px;padding:9px 14px;font-size:13px}
+.ts{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;text-align:center}
+.ts-done{background:#dcfce7;color:#15803d}.ts-prog{background:#dbeafe;color:#1d4ed8}.ts-not{background:var(--s100);color:var(--s500)}
+.ovr{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:16px 20px;margin-top:22px}
+.ovr .pbar{flex:1;width:auto;height:10px}
+.nav .bdg{margin-left:auto;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.fchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border:1px solid var(--b);border-radius:6px;padding:4px 8px;background:#fff;color:var(--s800);margin:2px 4px 2px 0;cursor:pointer;white-space:nowrap}
+.fchip:hover{border-color:var(--blue);background:var(--blue50)}
+.shade{position:fixed;inset:0;background:#0f172a40;z-index:45;display:none}.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;width:520px;height:100vh;background:#fff;border-left:1px solid var(--b);padding:24px;z-index:46;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column;visibility:hidden}
+.drawer.on{transform:none;visibility:visible;box-shadow:-12px 0 28px #0f172a1f}
+.doc{flex:1;margin-top:18px;border:1px solid var(--b);border-radius:10px;background:var(--page);padding:28px;min-height:0}
+.doc .pg{background:#fff;height:100%;border-radius:6px;box-shadow:0 2px 8px #0f172a14;padding:28px;overflow:hidden}
+.ln{height:8px;background:#f1f5f9;border-radius:4px;margin-top:10px}
+.c3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:22px}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.cc{background:#fff;border:1px solid var(--b);border-radius:12px;padding:20px}
+.cc .muted,.muted{color:var(--s500);font-size:13px}
+.cc .big{font-size:22px;font-weight:700;display:block;margin-top:8px}
+.cc h4{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.act{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--s100);font-size:14px}
+.cc h4+.act{border-top:0}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.link{font-size:14px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:14px}
+.dl-row{display:flex;align-items:center;gap:16px;padding:18px 20px;border-top:1px solid var(--s100)}
+.dl-row:first-of-type{border-top:0}
+.dl-date{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-weight:700;font-size:15px}
+.nt{display:flex;gap:14px;padding:16px 20px;border-top:1px solid var(--s100);align-items:center;cursor:pointer}
+.nt:hover{background:#f8fafc}.nt.un{background:#f5f9ff}
+.nic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--b);padding:0 20px}
+.tabs div{padding:12px 14px;font-size:14px;font-weight:600;color:var(--s500);border-bottom:2px solid transparent;cursor:pointer}
+.tabs div.on{color:var(--blue);border-color:var(--blue)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;transition:.25s;z-index:60;opacity:0}
+.toast.on{transform:translateX(-50%);opacity:1}
+
+.dlg textarea{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--b3);border-radius:8px;height:80px;resize:none;box-sizing:border-box}
+.demo{white-space:nowrap}
+.f tr.rm .sk{text-decoration:line-through}
+.proofcell{display:flex;align-items:center;gap:10px}
+.proofcell>.btn{flex-shrink:0;height:33px}
+.proofcell .files{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:33px;justify-content:center}
+.proofcell .fchip{margin:0;width:150px;box-sizing:border-box;min-width:0}
+.fchip .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fchip svg{flex-shrink:0}
+.morechip{font-size:12px;font-weight:700;color:var(--blue);background:var(--blue50);border:1px solid #bfdbfe;border-radius:6px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.morechip:hover{background:#dbeafe}
+.f select,.f input{height:35px;box-sizing:border-box}
+.drop{display:block;border:2px dashed var(--b3);border-radius:10px;padding:22px;text-align:center;font-size:14px;color:var(--s600);cursor:pointer;margin:0;font-weight:400}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--blue50)}
+.pickrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 10px;border:1px solid var(--b);border-radius:6px;margin-top:6px}
+.pickrow .fn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibtn{width:33px;padding:0;justify-content:center}
+.ipbar{display:flex;align-items:center;gap:12px;margin-top:18px}
+.ipbar+.card{margin-top:14px}
+.selwrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--b);border-radius:10px;padding:0 6px 0 14px;height:42px;font-size:13px;color:var(--s500)}
+.selwrap select{border:0;outline:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;height:40px;padding-right:6px;cursor:pointer}
+.xlcard .xl-wrap{background:#fff;padding:0}
+table.xs thead th{position:sticky;top:0;background:#f1f5f9;color:#64748b;font-weight:600;font-size:11px;border:1px solid #e2e8f0;padding:4px;z-index:1}
+table.xs td.rn{background:#f1f5f9;color:#64748b;text-align:center;font-size:11px;border:1px solid #e2e8f0;white-space:nowrap}
+table.xs td{border:1px solid #eef2f6}
+.xl-tabs{display:flex;gap:2px;border-top:1px solid var(--b);background:#f8fafc;padding:0 12px}
+.xl-tabs span{font-size:12px;padding:6px 16px;color:var(--s600)}.xl-tabs span.on{background:#fff;color:#15803d;font-weight:700;border-bottom:2px solid #16a34a}
+.dlmenu{position:absolute;top:48px;right:0;width:210px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0f172a1f;padding:6px;display:none;z-index:20}
+.dlmenu.on{display:block}.dlmenu div{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-size:14px;cursor:pointer}.dlmenu div:hover{background:var(--s100)}
+.f input.rcb{width:18px;height:18px;accent-color:#dc2626;cursor:pointer}
+.f tr.picked td{background:#fef2f2}
+<!-- sheet styles shared with print -->
+</style>
+<script>document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent=SHEET_CSS;document.head.appendChild(st);});</script>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo"><img src="../msun-logo.png" alt="MSU-Naawan" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></div><b>MyPerf</b></div>
+  <div class="nav" id="nav-dash" onclick="go('dash')"><svg class="i" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Dashboard</div>
+  <div class="nav" id="nav-office" onclick="go('office')"><svg class="i" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>Office OPCR</div>
+  <div class="nav" id="nav-ipcr" onclick="go('ipcr')"><svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="12" cy="13" r="2"/><path d="M8 19a4 4 0 0 1 8 0"/></svg>My IPCR</div>
+  <div class="nav" id="nav-acc" onclick="go('acc')"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Accomplishments</div>
+  <div class="nav" id="nav-rate" onclick="go('rate')"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01Z"/></svg>My Rating</div>
+  <div class="nav" id="nav-dl" onclick="go('dl')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Deadlines</div>
+  <div class="nav" id="nav-nt" onclick="go('nt')"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifications<span class="bdg" id="ntBadge"></span></div>
+  <div class="user" onclick="event.stopPropagation();document.getElementById('menu').classList.toggle('on')">
+    <div class="av">AV</div><div><div class="n">Alfredo C. Vestas Jr.</div><div class="r">Employee · OHRM</div></div>
+    <svg class="i" viewBox="0 0 24 24" style="margin-left:auto;color:#64748b;width:16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+    <div class="menu" id="menu"><div onclick="toast('Profile (not part of this demo)')">Profile</div><div onclick="openD('dOut')" style="color:#b91c1c">Log out</div></div>
+  </div>
+</aside>
+
+<main>
+  <div id="page"></div>
+</main>
+
+<!-- generic dialog -->
+<div class="ov" id="dGen"><div class="dlg" id="dGenBox"></div></div>
+<!-- log out -->
+<div class="ov" id="dOut"><div class="dlg">
+  <div class="dh"><div class="dic" style="background:#fee2e2;color:#b91c1c"><svg class="i" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></div>
+    <div><h3>Log out</h3><p>Are you sure you want to log out?</p></div></div>
+  <div class="da"><button class="btn" onclick="closeD('dOut')">No</button><button class="btn red" onclick="parent.postMessage('myperf-logout','*')">Yes</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="shade" id="shade" onclick="closeProof()"></div>
+<div class="drawer" id="drawer"></div>
+
+<script>
+/* ============================================================
+   IPCR SHEET MODEL: one layout used for the on-screen Excel view,
+   the real .xlsx download (ExcelJS) and Print/PDF.
+   Follows the IPCR sheet made for Vestas (MSUN-OHRM-IPCR, cols A–M).
+   ============================================================ */
+const XCOLS="ABCDEFGHIJKLM".split("");
+const XW={A:2,B:27,C:25,D:25,E:9,F:16,G:11,H:5,I:5,J:5,K:11,L:9,M:14};
+const XFILL={label:"FBE2D5",sec:"F9C74F",rate:"FFF2CC",rating:"9DC3E6"};
+const ipcrCode = () => "MSUN-OHRM-IPCR-T-001-2027-REV00";
+const num = v => { const m=String(v??"").match(/^\s*([\d.]+)\s*%?\s*$/); return m?Number(m[1]):(v||""); };
+function sheetModel(rated){
+  const R=[]; let n=0;
+  const row=(h,cells)=>{ n++; R.push({n,h,cells:cells||[]}); return n; };
+  const C=(col,v,o={})=>({col,v,...o});
+  row(null);
+  row(null,[C("K",ipcrCode(),{to:"M",b:1,al:"center"})]);
+  row(null);
+  row(null,[C("B","Unit :  Office of the HUMAN RESOURCE MANAGEMENT",{to:"M",al:"center",font:"cal"})]);
+  row(null);
+  row(null,[C("B","a.",{to:"M",b:1})]);
+  row(null,[C("B","INDIVIDUAL PERFORMANCE COMMITMENT AND REVIEW (IPCR)",{to:"M",bold:1,sz:12,al:"center",bLR:1})]);
+  row(26,[C("B",`I, ${ME.toUpperCase()} of the Office of the Human Resource Management commit to deliver and agree to be rated on the attainment of the following targets in accordance with the indicated measures for the period January to June 2027.`,{to:"M",wrap:1,font:"cal",bLR:1})]);
+  row(22);
+  row(null,[C("J",ME.toUpperCase(),{to:"L",bold:1,al:"center",bB:1})]);
+  row(null,[C("J","Ratee",{to:"L",al:"center"})]);
+  row(null,[C("L","Date:",{al:"right",bB:1})]);
+  row(null,[C("B","Reviewed by:",{to:"F",bold:1,fill:"label",b:1}),C("G","Approved by:",{to:"M",bold:1,fill:"label",b:1})]);
+  row(22);
+  row(null,[C("B",HEAD.toUpperCase()+", DM-HRM",{to:"D",bold:1,al:"center"}),C("G","DR. ELNOR C. ROA",{to:"J",bold:1,al:"center"})]);
+  row(null,[C("B","Immediate Supervisor",{to:"D",al:"center",bB:1}),C("F","Date",{al:"center",bB:1}),C("G","Head of Agency",{to:"J",al:"center",bB:1}),C("K","Date",{to:"L",al:"center",bB:1})]);
+  const h1=row(26,[C("B","Major Final Output",{down:2,hd:1}),C("C","PAP",{down:2,hd:1}),C("D","Success Indicator\n(Targets+Measures)",{to:"E",hd:1}),C("F","Actual Accomplishments",{down:1,hd:1}),C("G","% Distribution",{down:1,hd:1}),C("H","Rating",{to:"K",hd:1}),C("L","Ave. Score",{down:1,hd:1}),C("M","Remarks",{down:1,hd:1})]);
+  row(null,[C("D","Measure",{down:1,hd:1}),C("E","Targets",{hd:1}),C("H","Q1",{hd:1}),C("I","E2",{hd:1}),C("J","T3",{hd:1}),C("K","A4",{hd:1})]);
+  row(26,[C("E","1st Half",{hd:1}),C("F","1st Half",{hd:1}),C("G","(g)",{hd:1}),C("H","(h)",{hd:1}),C("I","(i)",{hd:1}),C("J","(j)",{hd:1}),C("K","(k = ave of h, i, j)",{hd:1}),C("L","(l = g x k)",{hd:1}),C("M","(m)",{hd:1})]);
+  const secW=[0.4,0.4,0.2], SNAME=["I. STRATEGIC PRIORITIES","II. CORE FUNCTION","III. SUPPORT FUNCTION"], first=[], last=[], secRows=[];
+  SNAME.forEach((nm,si)=>{
+    const sr=row(14,[C("B",nm,{to:"F",bold:1,fill:"sec",b:1}),C("G",secW[si],{bold:1,fill:"sec",b:1,fmt:"0.00%",al:"center"}),C("H","",{to:"M",fill:"sec",b:1})]); secRows.push(sr);
+    IP.filter(r=>r.sec===si).forEach(r=>{
+      const q=rated?num(r.q):"", e=rated?num(r.e):"", t=rated?num(r.t):"";
+      const a=rated?avgOf(r):null, rn=n+1;
+      row(37.5,[C("B",`${r.mfo} ${r.pap}`,{b:1,wrap:1,va:"top"}),C("C",r.pap,{b:1,wrap:1,va:"top"}),C("D",r.mea,{b:1,wrap:1,va:"top"}),C("E",num(r.tg),{b:1,al:"center"}),
+        C("F",rated?r.acc:"",{b:1,al:"center",wrap:1}),C("G",r.w?r.w/100:"",{b:1,fmt:"0.00%",al:"center"}),
+        C("H",q,{b:1,fill:"rate",al:"center"}),C("I",e,{b:1,fill:"rate",al:"center"}),C("J",t,{b:1,fill:"rate",al:"center"}),
+        C("K",a!=null?Number(a.toFixed(2)):"",{b:1,fmt:"0.00",al:"center",f:`IF(COUNT(H${rn}:J${rn})=0,"",AVERAGE(H${rn}:J${rn}))`}),
+        C("L",a!=null&&r.w?Number((a*r.w/100).toFixed(2)):"",{b:1,fmt:"0.00",al:"center",f:`IF(OR(G${rn}="",K${rn}=""),"",G${rn}*K${rn})`}),
+        C("M",r.vol?"Added by volunteering":"",{b:1,wrap:1,va:"top"})]);
+      if(!first[si]) first[si]=rn; last[si]=rn;
+    });
+  });
+  const fr=rated?finalRating():null, i0=first.find(Boolean), i1=Math.max(...last.filter(Boolean));
+  row(null,[C("B","RATING",{to:"M",bold:1,fill:"rating",b:1})]);
+  const tr=row(null,[C("B","Total Overall Rating",{to:"F",bold:1,b:1}),C("G",secW.reduce((a,b)=>a+b,0),{bold:1,b:1,fmt:"0%",al:"center",f:secRows.map(r=>"G"+r).join("+")}),C("H","",{to:"K",b:1}),
+    C("L",fr!=null?Number(fr.toFixed(2)):"",{bold:1,b:1,fmt:"0.00",al:"center",f:`IF(COUNT(L${i0}:L${i1})=0,"",SUM(L${i0}:L${i1}))`}),C("M","",{b:1})]);
+  row(null,[C("B","o. Final Average Rating",{to:"C",bold:1,b:1}),C("D","",{to:"F",b:1}),C("G",fr!=null?Number(fr.toFixed(2)):"",{to:"L",bold:1,b:1,fmt:"0.00",al:"center",f:`IF(L${tr}="","",L${tr})`}),C("M",fr!=null?(allRated()?adjectival(fr):"Not all rated"):"",{b:1,bold:1,al:"center",wrap:1,f:`IF(G${n+1}="","",IF(COUNT(K${i0}:K${i1})<COUNTA(E${i0}:E${i1}),"Not all rated",IF(G${n+1}>=5,"Outstanding",IF(G${n+1}>=4,"Very Satisfactory",IF(G${n+1}>=3,"Satisfactory",IF(G${n+1}>=2,"Unsatisfactory","Poor"))))))`})]);
+  row(null,[C("B","p. Comments and Recommendations for Development Purposes (please use MSUSPMS Form No. 5 for Faculty Development Plans)",{to:"M",bold:1,wrap:1,b:1})]);
+  row(48,[C("B","",{to:"M",b:1})]);
+  row(null,[C("B","q. Prepared by",{to:"C",bold:1,al:"center",b:1}),C("D","Date",{bold:1,al:"center",b:1}),C("E","r. Finalized with:",{to:"F",bold:1,al:"center",b:1}),C("G","Date",{bold:1,al:"center",b:1}),C("H","s.Approved by:",{to:"K",bold:1,al:"center",b:1}),C("L","Date",{to:"M",bold:1,al:"center",b:1})]);
+  row(22,[C("B",`\n${ME.toUpperCase()}\nName and Signature of Employee`,{to:"C",down:2,al:"center",wrap:1,b:1,font:"cal"}),C("D","",{down:2,b:1}),
+    C("E",`I certify that we deliberated the final targets of the\n\n${HEAD.toUpperCase()}\nName and Signature of Immediate Supervisor`,{to:"F",down:2,al:"center",wrap:1,b:1,font:"cal"}),C("G","",{down:2,b:1}),
+    C("H","\nDR. ELNOR C. ROA\nHead of Office",{to:"K",down:2,al:"center",wrap:1,b:1,font:"cal"}),C("L","",{to:"M",down:2,b:1})]);
+  row(22); row(22);
+  return R;
+}
+const colIdx = c => XCOLS.indexOf(c);
+function fmtVal(c){ if(c.v===""||c.v==null) return ""; if(c.fmt==="0.00%") return (c.v*100).toFixed(2)+"%"; if(c.fmt==="0%") return Math.round(c.v*100)+"%"; if(c.fmt==="0.00"&&typeof c.v==="number") return c.v.toFixed(2); return c.v; }
+
+/* on-screen sheet (and print) */
+function sheetHTML(rated, print){
+  const R=sheetModel(rated), covered=new Set();
+  R.forEach(r=>r.cells.forEach(c=>{ const c0=colIdx(c.col), c1=colIdx(c.to||c.col), dn=c.down||0;
+    for(let y=0;y<=dn;y++) for(let x=c0;x<=c1;x++) if(y||x>c0) covered.add((r.n+y)+":"+XCOLS[x]); }));
+  const k=print?6.2:7.2;
+  let h=`<table class="xs ${print?"pr":""}"><colgroup>${print?"":'<col style="width:36px">'}${XCOLS.map(c=>`<col style="width:${Math.round(XW[c]*k)}px">`).join("")}</colgroup>`;
+  if(!print) h+=`<thead><tr><th></th>${XCOLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead>`;
+  h+="<tbody>";
+  R.forEach(r=>{
+    h+=`<tr style="height:${Math.round((r.h||15)*1.33)}px">${print?"":`<td class="rn">${r.n}</td>`}`;
+    XCOLS.forEach(col=>{
+      if(covered.has(r.n+":"+col)) return;
+      const c=r.cells.find(x=>x.col===col);
+      if(!c){ h+="<td></td>"; return; }
+      const cs=colIdx(c.to||c.col)-colIdx(c.col)+1, rs=(c.down||0)+1, st=[];
+      if(c.fill) st.push("background:#"+XFILL[c.fill]);
+      if(c.hd||c.bold) st.push("font-weight:700"); if(c.sz) st.push("font-size:"+(c.sz+2)+"px");
+      if(c.font==="cal") st.push("font-family:Calibri,Carlito,Arial,sans-serif;font-size:13px");
+      st.push("text-align:"+(c.al||(c.hd?"center":"left"))); st.push("vertical-align:"+(c.va==="top"?"top":"middle"));
+      const brd=c.b||c.hd?"b-all":c.bLR?"b-lr":c.bB?"b-b":"";
+      h+=`<td class="${brd} ${c.wrap||c.hd?"wr":""}" ${cs>1?`colspan="${cs}"`:""} ${rs>1?`rowspan="${rs}"`:""} style="${st.join(";")}">${esc(fmtVal(c)).replace(/\n/g,"<br>")}</td>`;
+    });
+    h+="</tr>";
+  });
+  return h+"</tbody></table>";
+}
+
+/* real .xlsx with ExcelJS (loaded from cdnjs when first needed) */
+function loadExcelJS(){ return new Promise((ok,no)=>{ if(window.ExcelJS) return ok(); const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+async function downloadXlsx(rated){
+  try{ await loadExcelJS(); }catch(e){ toast("Could not load the Excel maker (no internet?)"); return; }
+  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet("IPCR",{pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0},views:[{showGridLines:false}]});
+  ws.columns=XCOLS.map(c=>({key:c,width:XW[c]}));
+  const thin={style:"thin"}, R=sheetModel(rated);
+  R.forEach(r=>{
+    if(r.h) ws.getRow(r.n).height=r.h;
+    r.cells.forEach(c=>{
+      const a=c.col+r.n, z=(c.to||c.col)+(r.n+(c.down||0));
+      if(a!==z) ws.mergeCells(a+":"+z);
+      const cell=ws.getCell(a);
+      if(c.f) cell.value={formula:c.f, result: c.v===""?undefined:c.v}; else cell.value = c.v===""?null:c.v;
+      cell.font={name:c.font==="cal"?"Calibri":"Arial",size:c.font==="cal"?11:(c.sz||9),bold:!!(c.bold||c.hd)};
+      cell.alignment={horizontal:c.al||(c.hd?"center":undefined),vertical:c.va==="top"?"top":"middle",wrapText:!!(c.wrap||c.hd)};
+      if(c.fmt) cell.numFmt=c.fmt;
+      const brd = (c.b||c.hd)?{top:thin,left:thin,bottom:thin,right:thin}: c.bLR?{left:thin,right:thin}: c.bB?{bottom:thin}:null;
+      for(let y=r.n;y<=r.n+(c.down||0);y++) for(let x=colIdx(c.col);x<=colIdx(c.to||c.col);x++){
+        const cc=ws.getCell(XCOLS[x]+y);
+        if(brd) cc.border=brd;
+        if(c.fill) cc.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF"+XFILL[c.fill]}};
+      }
+    });
+  });
+  ws.pageSetup.printArea="A1:M"+R.length;
+  const buf=await wb.xlsx.writeBuffer();
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.download=ipcrCode()+(rated?"":"-final")+".xlsx"; a.click();
+  toast(`Downloaded ${rated?"Ongoing":"Final"} IPCR as Excel (.xlsx)`);
+}
+/* ============================================================
+   MyPerf · Employee side prototype (logged in as Alfredo C. Vestas Jr., OHRM)
+   Pages: Dashboard, Office OPCR, My IPCR, Accomplishments, My Rating, Deadlines, Notifications
+   All data is demo data kept in memory (refresh = start over).
+   ============================================================ */
+const ME = "Alfredo C. Vestas Jr.", HEAD = "Delyn M. Bucay";
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const $ = id => document.getElementById(id);
+
+/* ---------- icons ---------- */
+const I = {
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  pen:'<svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  lock:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  send:'<svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
+  undo:'<svg class="i" viewBox="0 0 24 24" style="width:15px"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  hand:'<svg class="i" viewBox="0 0 24 24" style="width:15px"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>',
+  upload:'<svg class="i" viewBox="0 0 24 24" style="width:15px"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>',
+  trash:'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  plus:'<svg class="i" viewBox="0 0 24 24" style="width:14px"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  alert:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+  arrow:'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+  cal:'<svg class="i" viewBox="0 0 24 24" style="width:16px;color:#64748b"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',
+  form:'<svg class="i" viewBox="0 0 24 24" style="width:16px"><rect x="3" y="7" width="18" height="10" rx="2"/></svg>',
+  sheet:'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>',
+  dl:'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+  chev:'<svg class="i" viewBox="0 0 24 24" style="width:14px"><path d="m6 9 6 6 6-6"/></svg>',
+  print:'<svg class="i" viewBox="0 0 24 24" style="width:15px;color:#475569"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  doc:'<svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>'
+};
+
+/* ---------- office OPCR (final and agreed by the Head) ---------- */
+const SECS = ["I. Strategic Priorities (40%)","II. Core Functions (40%)","III. Support Functions (20%)"];
+const OPCR = [
+  {sec:0,mfo:"G.10",pap:"Submission of SALN",mea:"Timely submission of reports",tg:"100%",who:["ALL"]},
+  {sec:0,mfo:"G.11",pap:"Citizen's Charter compliance",mea:"Services with compliant Charter",tg:"100%",who:["ALL"]},
+  {sec:0,mfo:"G.25",pap:"Faculty and staff development",mea:"Personnel who underwent training",tg:"40%",who:["ALL"]},
+  {sec:1,mfo:"OHRM.1",pap:"Talent acquisition",mea:"Positions filled in 60 days or less",tg:"90%",who:["ALL"]},
+  {sec:1,mfo:"OHRM.3",pap:"Performance management",mea:"Timely submission of IPCR/OPCR",tg:"100%",who:["ALL"]},
+  {sec:1,mfo:"OHRM.4",pap:"Employee welfare and recognition",mea:"Awards given on time",tg:"100%",who:["J. Medio","M.R. Galla"]},
+  {sec:1,mfo:"OHRM.6",pap:"HR records",mea:"201 files complete and accurate",tg:"90%",who:["ALL"]},
+  {sec:1,mfo:"OHRM.7",pap:"Client-centered HR service",mea:"Clients rating the service satisfactory",tg:"90%",who:["J. Acera"]},
+  {sec:2,mfo:"G.12",pap:"DRRM-ready campus",mea:"OHRM personnel joining the drill",tg:"100%",who:["ALL"]}
+];
+const mineInOpcr = r => r.who.includes("ALL") || r.who.includes(ME);
+
+/* ---------- my IPCR (rows the Head assigned to me) ---------- */
+const WEIGHT = {"G.10":10,"G.11":15,"G.25":15,"OHRM.1":15,"OHRM.3":15,"OHRM.6":10,"G.12":20};
+const PROOF = {"G.10":[["pdf","SALN_receipt.pdf"]],"G.11":[["pdf","Charter_2027.pdf"],["img","posted_charter.jpg"]],"G.25":[["pdf","Training_list.pdf"]],
+  "OHRM.1":[["pdf","Hiring_report.pdf"]],"G.12":[["img","drill_photo.jpg"],["pdf","Attendance.pdf"]]};
+const START = {"G.10":["d","100%"],"G.11":["d","100%"],"G.25":["p","30%"],"OHRM.1":["d","90%"],"OHRM.3":["p","2 of 4 reports"],"OHRM.6":["n",""],"G.12":["d","100%"]};
+let IP = OPCR.filter(mineInOpcr).map(r=>({...r, w:WEIGHT[r.mfo], st:START[r.mfo][0], acc:START[r.mfo][1], files:(PROOF[r.mfo]||[]).map(f=>[...f]), q:"",e:"",t:"", vol:false}));
+
+/* ---------- app state ---------- */
+const S = {
+  page:"dash",
+  ipcr:"agreed",           // received | revising | rev | agreed
+  view:"form",             // form | excel (My IPCR)
+  ver:"ongoing",           // final | ongoing (My IPCR version)
+  rated:"draft",           // draft | submitted
+  vol:{},                  // mfo -> {st:"pending"|"approved"|"declined", note, reason}
+  revRows:null,            // working copy while revising
+  rmode:null, rsel:new Set(), // + / bin modes while revising
+  ntRead:new Set(["n-sent","n-final"]), events:[]
+};
+
+/* ---------- small helpers ---------- */
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),3000); updateBadge(); }
+function openD(id){ $(id).classList.add("on"); }
+function closeD(id){ $(id).classList.remove("on"); }
+function dialog(html){ $("dGenBox").innerHTML=html; openD("dGen"); }
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{ if(e.target===o) o.classList.remove("on"); }));
+document.addEventListener("click",()=>{ $("menu").classList.remove("on"); const m=$("dlMenu"); if(m) m.classList.remove("on"); });
+const adjectival = v => v==null?"—":v>=5?"Outstanding":v>=4?"Very Satisfactory":v>=3?"Satisfactory":v>=2?"Unsatisfactory":"Poor";
+const TODAY = new Date("2026-12-14T00:00");
+const daysTo = d => Math.round((new Date(d+"T00:00")-TODAY)/864e5);
+const fmtD = d => new Date(d+"T00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const stTag = s => ({d:'<span class="ts ts-done">Done</span>',p:'<span class="ts ts-prog">In progress</span>',n:'<span class="ts ts-not">Not started</span>'})[s];
+const SHEET_CSS=`table.xs{border-collapse:collapse;table-layout:fixed;font-family:Arial,sans-serif;font-size:12px;color:#111;background:#fff}table.xs td{padding:3px 5px;overflow:hidden;line-height:1.25}table.xs td.wr{white-space:pre-wrap;word-wrap:break-word}table.xs td:not(.wr){white-space:nowrap}table.xs td.b-all{border:1px solid #333}table.xs td.b-lr{border-left:1px solid #333;border-right:1px solid #333}table.xs td.b-b{border-bottom:1px solid #333}table.xs.pr{font-size:10px;width:100%}`;
+const pillOf = () => ({received:'<span class="pill p-sent">Received</span>',revising:'<span class="pill p-draft">Revising</span>',rev:'<span class="pill p-rev">Revision requested</span>',agreed:'<span class="pill p-agreed">Agreed</span>'})[S.ipcr];
+const hdr = (title,sub,right="") => `<div class="top"><div><h1>${title}</h1><div class="sub">${sub}</div></div>${right}</div>`;
+const fic = k => k==="img" ? '<svg class="i" viewBox="0 0 24 24" style="width:14px;color:#2563eb"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3-9 9"/></svg>'
+  : `<svg class="i" viewBox="0 0 24 24" style="width:14px;color:${k==="xls"?"#16a34a":"#dc2626"}"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`;
+function avgOf(r){ const v=[r.q,r.e,r.t].filter(x=>x!=="").map(Number); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; }
+
+/* ---------- router ---------- */
+const PAGES = {dash:renderDash, office:renderOffice, ipcr:renderIpcr, acc:renderAcc, rate:renderRate, dl:renderDl, nt:renderNt};
+function go(p){ S.page=p; closeProof(); document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.id==="nav-"+p)); PAGES[p](); updateBadge(); window.scrollTo(0,0); }
+function redraw(){ PAGES[S.page](); updateBadge(); }
+
+/* ============================================================
+   1. DASHBOARD
+   ============================================================ */
+function renderDash(){
+  const hr=new Date().getHours(), greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+  const done=IP.filter(r=>r.st==="d").length, pct=Math.round(done/IP.length*100);
+  const next = S.ipcr==="agreed" ? {d:"2027-07-31",l:"IPCR · Final submission"} : {d:"2027-01-10",l:"IPCR · Agree on targets"};
+  const acts=[];
+  if(S.ipcr==="received") acts.push(["#f59e0b","Your <b>IPCR</b> is waiting for you to agree or request a revision","Due Jan 10, 2027","Open","go('ipcr')"]);
+  if(S.ipcr==="rev") acts.push(["#3b82f6","Your <b>revision request</b> is with "+HEAD,"You will be notified when the Head decides","View","go('ipcr')"]);
+  if(S.ipcr==="agreed"){
+    IP.filter(r=>r.st==="n").forEach(r=>acts.push(["#94a3b8",`<b>${esc(r.mfo)}</b> ${esc(r.pap)} is not started`,"Target "+esc(r.tg),"Update","go('acc')"]));
+    IP.filter(r=>r.st!=="n"&&!r.files.length).forEach(r=>acts.push(["#f97316",`<b>${esc(r.mfo)}</b> has no proof uploaded yet`,"Upload a file so your Head can check it","Upload","go('acc')"]));
+  }
+  Object.entries(S.vol).filter(([,v])=>v.st==="pending").forEach(([m])=>acts.push(["#8b5cf6",`Volunteer request for <b>${esc(m)}</b> is waiting for approval`,"Sent to "+HEAD,"View","go('office')"]));
+  const list=IP.map(r=>`<div style="display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px"><b style="width:70px">${esc(r.mfo)}</b><span style="flex:1;color:var(--s600)">${esc(r.pap)}</span>${stTag(r.st)}</div>`).join("");
+  $("page").innerHTML = hdr(`${greet}, Alfredo`,"Office of Human Resource Management · 1st Half, CY 2027")+`
+   <div class="c3">
+    <div class="cc" style="cursor:pointer" onclick="go('ipcr')"><div class="muted">My IPCR</div><div style="margin-top:8px">${pillOf()}</div><div class="muted" style="margin-top:8px">${{received:"Agree or request a revision",revising:"You are editing a revision request",rev:"Waiting for "+HEAD,agreed:"Agreed · locked for the 1st Half"}[S.ipcr]}</div></div>
+    <div class="cc" style="cursor:pointer" onclick="go('acc')"><div class="muted">Tasks done</div><b class="big">${done} of ${IP.length}</b><div class="pbar ${pct===100?"done":""}" style="width:100%;margin-top:10px"><i style="width:${pct}%"></i></div></div>
+    <div class="cc" style="cursor:pointer" onclick="go('dl')"><div class="muted">Next deadline</div><b class="big">${fmtD(next.d)}</b><div class="muted" style="margin-top:6px">${next.l} · ${daysTo(next.d)} days left</div></div>
+   </div>
+   <div class="c2">
+    <div class="cc"><h4><span style="color:#c2410c">${I.alert}</span>Needs your action ${acts.length?`<span class="pill p-rev" style="margin-left:auto">${acts.length}</span>`:""}</h4>
+      ${acts.length?acts.map(a=>`<div class="act"><span class="dot" style="background:${a[0]}"></span><div style="flex:1">${a[1]}<div class="muted">${a[2]}</div></div><button class="btn sm" onclick="${a[4]}">${a[3]}</button></div>`).join(""):'<div class="muted" style="padding:10px 0">Nothing needs your action right now.</div>'}</div>
+    <div class="cc"><h4>My tasks <b style="margin-left:auto">${pct}%</b></h4>${list}<div class="link" onclick="go('acc')">Update in Accomplishments ${I.arrow}</div></div>
+   </div>`;
+}
+
+/* ============================================================
+   2. OFFICE OPCR (read-only, volunteer with the Head's approval)
+   ============================================================ */
+function renderOffice(){
+  let h = hdr(`Office OPCR <span class="pill p-agreed">Final</span>`,`OHRM OPCR · 1st Half, CY 2027 · Agreed by ${HEAD} on Dec 14, 2026. You can volunteer for a task that is not in your IPCR.`);
+  h += `<div class="card"><table class="f"><thead><tr><th style="width:90px">MFO</th><th style="width:230px">PAP</th><th>Measure</th><th style="width:80px">Target</th><th style="width:200px">Assigned to</th><th style="width:220px"></th></tr></thead><tbody>`;
+  SECS.forEach((sec,si)=>{
+    h+=`<tr class="sec"><td colspan="6">${sec}</td></tr>`;
+    OPCR.filter(r=>r.sec===si).forEach(r=>{
+      const mine=mineInOpcr(r)||IP.some(x=>x.mfo===r.mfo), v=S.vol[r.mfo];
+      const who = r.who.includes("ALL") ? '<span class="chip all">All OHRM employees</span>' : r.who.map(n=>`<span class="chip">${esc(n)}</span>`).join(" ")+(v&&v.st==="approved"?` <span class="chip">${ME.split(" ").slice(0,1)} C. Vestas Jr.</span>`:"");
+      let act;
+      if(v&&v.st==="approved") act=`<span class="tag new">Added to your IPCR</span>`;
+      else if(mine) act=`<span class="tag" style="background:var(--blue50);color:#1d4ed8">Assigned to you</span>`;
+      else if(v&&v.st==="pending") act=`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="tag" style="background:#ede9fe;color:#6d28d9">Waiting for the Head's approval</span>
+          <div style="display:flex;gap:6px"><button class="btn sm" onclick="cancelVol('${r.mfo}')">Cancel</button><button class="demo" onclick="headDecides('${r.mfo}',true)">Demo: approve</button><button class="demo" onclick="headDecides('${r.mfo}',false)">Demo: decline</button></div></div>`;
+      else act=`<button class="btn sm" onclick="askVol('${r.mfo}')">${I.hand}Volunteer</button>${v&&v.st==="declined"?`<div class="cnote" style="margin-top:6px">Declined earlier: "${esc(v.reason)}"</div>`:""}`;
+      h+=`<tr><td><div class="lockcell">${esc(r.mfo)}</div></td><td><div class="lockcell">${esc(r.pap)}</div></td><td class="meas">${esc(r.mea)}</td><td><div class="lockcell">${esc(r.tg)}</div></td><td>${who}</td><td>${act}</td></tr>`;
+    });
+  });
+  h += `</tbody></table></div><div class="bar"><span style="color:var(--s500)">${I.hand}</span><div class="txt"><div class="t1">How volunteering works</div><div class="t2">Click Volunteer on a row that is not yours. ${HEAD} approves or declines. If approved, the row is added to your IPCR.</div></div></div>`;
+  $("page").innerHTML=h;
+}
+function askVol(m){
+  const r=OPCR.find(x=>x.mfo===m);
+  dialog(`<div class="dh"><div class="dic" style="background:#ede9fe;color:#6d28d9">${I.hand}</div><div><h3>Volunteer for this task?</h3><p>${esc(r.mfo)} · ${esc(r.pap)}</p></div></div>
+    <div class="note" style="margin-top:16px">Measure: ${esc(r.mea)} · Target ${esc(r.tg)}<br>Now assigned to: ${r.who.map(esc).join(", ")}</div>
+    <label>Note to ${HEAD} (optional)</label><textarea id="volNote" placeholder="e.g. I have handled this before and have time this semester"></textarea>
+    <div class="note">${HEAD} must approve before the row is added to your IPCR.</div>
+    <div class="da"><button class="btn" onclick="closeD('dGen')">Cancel</button><button class="btn pri" onclick="sendVol('${m}')">${I.send}Send request</button></div>`);
+}
+function sendVol(m){ S.vol[m]={st:"pending",note:$("volNote").value.trim()}; closeD("dGen"); S.events.unshift({id:"v-sent-"+m,t:"vol",txt:`You volunteered for <b>${esc(m)}</b> · waiting for ${HEAD}`,when:"Just now",go:"office",read:true}); toast(`Volunteer request sent to ${HEAD}`); redraw(); }
+function cancelVol(m){ delete S.vol[m]; toast("Volunteer request cancelled"); redraw(); }
+function headDecides(m,ok){
+  const r=OPCR.find(x=>x.mfo===m);
+  if(ok){ S.vol[m].st="approved"; IP.push({...r, w:0, st:"n", acc:"", files:[], q:"",e:"",t:"", vol:true}); IP.sort((a,b)=>OPCR.findIndex(x=>x.mfo===a.mfo)-OPCR.findIndex(x=>x.mfo===b.mfo));
+    S.events.unshift({id:"v-ok-"+m,t:"ok",txt:`${HEAD} <b>approved</b> your volunteer request for <b>${esc(m)}</b> · it is now in your IPCR`,when:"Just now",go:"ipcr"}); toast(`Approved · ${m} was added to your IPCR`); }
+  else { S.vol[m]={st:"declined",reason:"Already covered by J. Medio and M.R. Galla this semester."};
+    S.events.unshift({id:"v-no-"+m,t:"rev",txt:`${HEAD} <b>declined</b> your volunteer request for <b>${esc(m)}</b>`,when:"Just now",go:"office"}); toast("Declined by the Head"); }
+  redraw();
+}
+
+/* ============================================================
+   3. MY IPCR (agree or request revision; Form or Excel view)
+   ============================================================ */
+function renderIpcr(){
+  const sub={received:"Read your tasks. Agree if they are right, or request a revision.",revising:"Edit the white boxes, use + to add a row or the bin to delete rows. A note helps your Head decide.",
+    rev:`Waiting for ${HEAD} to accept or decline your changes.`,agreed:"Agreed and locked for the 1st Half."}[S.ipcr];
+  const rated = S.ipcr==="agreed" && S.ver==="ongoing";
+  let h = hdr(`My IPCR ${pillOf()}`,`${ipcrCode()} · 1st Half, CY 2027 · ${sub}`);
+  if(S.ipcr!=="revising"){
+    h+=`<div class="ipbar">
+      ${S.ipcr==="agreed"?`<label class="selwrap"><span>Version</span><select onchange="S.ver=this.value;redraw()"><option value="final" ${S.ver==="final"?"selected":""}>Final IPCR</option><option value="ongoing" ${S.ver==="ongoing"?"selected":""}>Ongoing</option></select></label>
+        <span class="muted" style="font-size:13px">${rated?"Current accomplishments and ratings as of Dec 14, 2026":"The agreed form, blank, with targets only"}</span>`:""}
+      <span style="flex:1"></span>
+      <div style="position:relative"><button class="btn" onclick="event.stopPropagation();$('dlMenu').classList.toggle('on')">${I.dl}Download${I.chev}</button>
+        <div class="dlmenu" id="dlMenu" onclick="event.stopPropagation()"><div onclick="exportIpcr('print')">${I.print}Print</div><div onclick="exportIpcr('pdf')">${fic('pdf')}Download as PDF</div><div onclick="exportIpcr('xls')">${fic('xls')}Download as Excel</div></div></div>
+      <div class="toggle"><button class="${S.view==="form"?"on":""}" onclick="S.view='form';redraw()">${I.form}Form</button><button class="${S.view==="excel"?"on":""}" onclick="S.view='excel';redraw()">${I.sheet}Excel</button></div>
+    </div>`;
+  }
+  if(S.ipcr==="revising") h+=revTable();
+  else if(S.view==="excel") h+=excelView(rated);
+  else h+= rated ? ratedTable(false) : S.ipcr==="agreed" ? ratedTable(true) : formTable();
+  h+=ipcrBar();
+  $("page").innerHTML=h;
+}
+function formTable(){
+  const rows = S.ipcr==="rev" ? S.revRows : IP.map(r=>({...r}));
+  let h=`<div class="card"><table class="f"><thead><tr><th style="width:90px">MFO</th><th style="width:250px">PAP</th><th>Measure</th><th style="width:90px">Target</th><th style="width:80px">Weight</th><th style="width:260px">${S.ipcr==="rev"?"Your change":""}</th></tr></thead><tbody>`;
+  SECS.forEach((sec,si)=>{
+    const rs=rows.filter(r=>r.sec===si); if(!rs.length) return;
+    h+=`<tr class="sec"><td colspan="6">${sec}</td></tr>`;
+    rs.forEach(r=>{
+      const ch=r.chg, cls=ch==="del"?"rm":ch==="add"?"add":"";
+      const cell=(k)=>(r.old&&r.old[k]!==undefined&&r.old[k]!==r[k])?`<span class="old">${esc(r.old[k])}</span> <span class="new">${esc(r[k])}</span>`:esc(r[k]);
+      const tag = ch? `<span class="ctag ${ch==="del"?"del":ch==="add"?"add":"edit"}">${{del:"Delete",add:"Add",edit:"Edited"}[ch]}</span>${r.note?`<div class="cnote">"${esc(r.note)}"</div>`:""}` : (r.vol?'<span class="tag new">Added by volunteering</span>':"");
+      h+=`<tr class="${cls}"><td class="${ch==="del"?"sk":""}">${cell("mfo")}</td><td class="${ch==="del"?"sk":""}">${cell("pap")}</td><td class="meas ${ch==="del"?"sk":""}">${cell("mea")}</td><td class="${ch==="del"?"sk":""}">${cell("tg")}</td><td>${r.w?r.w+"%":'<span class="muted">Head sets</span>'}</td><td>${tag}</td></tr>`;
+    });
+  });
+  return h+`</tbody></table></div>`;
+}
+function ratedTable(blank){
+  const fr=blank?null:finalRating();
+  let h=`<div class="card"><table class="f"><thead><tr><th style="width:80px">MFO</th><th>PAP</th><th>Measure</th><th style="width:70px">Target</th><th style="width:130px">Accomplishment</th><th style="width:64px">% Dist.</th><th style="width:44px">Q</th><th style="width:44px">E</th><th style="width:44px">T</th><th style="width:54px">A</th><th style="width:60px">Score</th></tr></thead><tbody>`;
+  SECS.forEach((sec,si)=>{ const rs=IP.filter(r=>r.sec===si); if(!rs.length) return;
+    h+=`<tr class="sec"><td colspan="11">${sec}</td></tr>`;
+    rs.forEach(r0=>{ const r=blank?{...r0,acc:"",q:"",e:"",t:""}:r0, a=avgOf(r), b=v=>v===""||v==null?'<span class="muted">—</span>':v;
+      h+=`<tr><td><b>${esc(r.mfo)}</b></td><td>${esc(r.pap)}</td><td class="meas">${esc(r.mea)}</td><td>${esc(r.tg)}</td><td>${r.acc?`<b>${esc(r.acc)}</b>`:'<span class="muted">—</span>'} ${r.st!=="d"&&r.acc?'<span class="muted" style="font-size:11px">so far</span>':""}</td>
+        <td>${r.w?r.w+"%":'<span class="muted">—</span>'}</td><td>${b(r.q)}</td><td>${b(r.e)}</td><td>${b(r.t)}</td><td><b>${a?a.toFixed(2):'<span class="muted">—</span>'}</b></td><td>${a&&r.w?(a*r.w/100).toFixed(2):'<span class="muted">—</span>'}</td></tr>`; });
+  });
+  return h+`<tr class="tot"><td colspan="10" style="padding:12px 20px">Final Average Rating ${fr!=null?`· <span style="font-weight:600;color:var(--s600)">${adjOrSoFar(fr)}</span>`:""}</td><td><b>${fr?fr.toFixed(2):"—"}</b></td></tr></tbody></table></div>`;
+}
+function excelView(rated){
+  return `<div class="card xlcard"><div class="xl-file">${I.sheet}<b>${ipcrCode()}${rated?"":"-final"}.xlsx</b><span>· View only · ${rated?"Ongoing":"Final IPCR"}</span></div>
+    <div class="xl-wrap" style="max-height:600px">${sheetHTML(rated,false)}</div><div class="xl-tabs"><span class="on">IPCR</span></div></div>`;
+}
+function revTable(){
+  const del=S.rmode==="del", add=S.rmode==="add";
+  let h=`<div class="card"><table class="f"><thead><tr>${del?'<th style="width:44px"></th>':""}<th style="width:90px">MFO</th><th style="width:250px">PAP</th><th>Measure</th><th style="width:120px">Target</th><th style="width:260px">Note (optional)</th><th style="width:80px"></th></tr></thead><tbody>`;
+  const cols=del?7:6;
+  SECS.forEach((sec,si)=>{
+    h+=`<tr class="sec"><td colspan="${cols}">${sec}${add?`<button class="secadd" onclick="revAdd(${si})">${I.plus}Add row here</button>`:""}</td></tr>`;
+    S.revRows.forEach((r,i)=>{ if(r.sec!==si) return;
+      const ed=(k)=>r.chg!=="add"&&r.old&&r.old[k]!==r[k]?"ed":"";
+      const cb = del ? (r.chg==="del"||r.chg==="add" ? "<td></td>" : `<td><input type="checkbox" class="rcb" ${S.rsel.has(i)?"checked":""} onchange="revPick(${i},this)"></td>`) : "";
+      if(r.chg==="del"){ h+=`<tr class="rm">${cb}<td class="sk">${esc(r.mfo)}</td><td class="sk">${esc(r.pap)}</td><td class="sk">${esc(r.mea)}</td><td><span class="tag">To be deleted</span></td>
+         <td><input value="${esc(r.note)}" placeholder="Why remove it?" oninput="S.revRows[${i}].note=this.value"></td><td><button class="btn sm" onclick="revUndoDel(${i})">${I.undo}Undo</button></td></tr>`; return; }
+      const nw=r.chg==="add";
+      h+=`<tr class="${nw?"add":S.rsel.has(i)?"picked":""}">${cb}<td>${nw?`<input value="${esc(r.mfo)}" placeholder="MFO" oninput="revSet(${i},'mfo',this)">`:`<div class="lockcell">${esc(r.mfo)}</div>`}</td>
+        <td><input class="${ed("pap")}" value="${esc(r.pap)}" placeholder="PAP" oninput="revSet(${i},'pap',this)"></td>
+        <td>${nw?`<input value="${esc(r.mea)}" placeholder="Measure" oninput="revSet(${i},'mea',this)">`:`<span class="meas">${esc(r.mea)}</span>`}</td>
+        <td><input class="${ed("tg")}" value="${esc(r.tg)}" placeholder="Target" oninput="revSet(${i},'tg',this)"></td>
+        <td><input value="${esc(r.note)}" placeholder="${nw?"Why add it?":"Why change it?"}" oninput="S.revRows[${i}].note=this.value"></td>
+        <td>${nw?`<span class="tag new">New</span> <button class="btn sm ibtn" title="Remove this new row" onclick="S.revRows.splice(${i},1);redraw()">${I.undo}</button>`:""}</td></tr>`;
+    });
+  });
+  return h+`</tbody></table></div>`;
+}
+function revPick(i,el){ el.checked?S.rsel.add(i):S.rsel.delete(i); el.closest("tr").classList.toggle("picked",el.checked); renderBarOnly(); }
+function setRmode(m){ S.rmode=S.rmode===m?null:m; S.rsel.clear(); redraw(); }
+function askDelSel(){
+  const list=[...S.rsel].sort((a,b)=>a-b).map(i=>`${esc(S.revRows[i].mfo)} · ${esc(S.revRows[i].pap)}`).join("<br>");
+  dialog(`<div class="dh"><div class="dic" style="background:#fee2e2;color:#b91c1c">${I.trash}</div><div><h3>Ask to delete these rows?</h3><p>${HEAD} decides when you send your request</p></div></div>
+    <label>Rows</label><div style="font-size:14px;line-height:1.8;background:#fef2f2;border-radius:8px;padding:8px 12px;color:#991b1b">${list}</div>
+    <label>Why? (optional)</label><select id="delWhy"><option value="">No reason given</option><option>Not part of my work</option><option>Already done by another person</option><option>I am on leave during this task</option></select>
+    <div class="da"><button class="btn" onclick="closeD('dGen')">Cancel</button><button class="btn red" onclick="confirmDelSel()">Mark to delete</button></div>`);
+}
+function confirmDelSel(){ const why=$("delWhy").value, n=S.rsel.size; S.rsel.forEach(i=>{ const r=S.revRows[i]; r.pap=r.old.pap; r.tg=r.old.tg; r.chg="del"; if(why) r.note=why; }); S.rsel.clear(); S.rmode=null; closeD("dGen"); toast(`${n} row${n>1?"s":""} marked to delete`); redraw(); }
+function revChanges(){ return S.revRows.filter(r=>r.chg==="del"||r.chg==="add"||(r.old&&(r.old.pap!==r.pap||r.old.tg!==r.tg))); }
+function revSet(i,k,el){ const r=S.revRows[i]; r[k]=el.value; if(r.chg!=="add"){ r.chg=(r.old.pap!==r.pap||r.old.tg!==r.tg)?"edit":null; el.classList.toggle("ed",r.old[k]!==r[k]); } renderBarOnly(); }
+function revDelOld(i){ const r=S.revRows[i]; if(r.chg==="add"){ S.revRows.splice(i,1); } else { r.pap=r.old.pap; r.tg=r.old.tg; r.chg="del"; } redraw(); }
+function revUndoDel(i){ S.revRows[i].chg=null; redraw(); }
+function revAdd(si){ S.revRows.push({sec:si,mfo:"",pap:"",mea:"",tg:"",w:0,chg:"add",note:"",old:{}}); S.revRows.sort((a,b)=>a.sec-b.sec); S.rmode=null; redraw(); const f=document.querySelector("tr.add input"); if(f) f.focus(); toast("New row added · fill in MFO, PAP, Measure and Target"); }
+function ipcrBar(){
+  if(S.ipcr==="received") return `<div class="bar"><div class="txt"><div class="t1">Are these tasks right for you?</div><div class="t2">Agree to be rated on them, or request a revision. Due Jan 10, 2027.</div></div>
+    <button class="btn" onclick="startRev()">${I.pen}Request revision</button><button class="btn pri" onclick="askAgree()">${I.check}Agree to be rated</button></div>`;
+  if(S.ipcr==="revising"){
+    const rb=`<button class="binbtn plus ${S.rmode==="add"?"act":""}" title="Add a row" onclick="setRmode('add')">${I.plus.replace('width:14px','width:18px')}</button><button class="binbtn ${S.rmode==="del"?"act":""}" title="Delete rows" onclick="setRmode('del')">${I.trash.replace('width:16px','width:18px')}</button><span style="width:1px;height:32px;background:var(--b);margin:0 6px"></span>`;
+    if(S.rmode==="del") return `<div class="bar" id="ipBar">${rb}<div class="txt"><div class="t1">Check the rows to delete</div><div class="t2">${S.rsel.size} selected</div></div>
+      <button class="btn" onclick="setRmode(null)">Done</button><button class="btn red" ${S.rsel.size?"":"disabled"} onclick="askDelSel()">${I.trash}Delete selected (${S.rsel.size})</button></div>`;
+    if(S.rmode==="add") return `<div class="bar" id="ipBar">${rb}<div class="txt"><div class="t1">Choose where to add</div><div class="t2">Click "Add row here" on section I, II or III.</div></div><button class="btn" onclick="setRmode(null)">Done</button></div>`;
+    const n=revChanges().length, bad=S.revRows.some(r=>r.chg==="add"&&(!r.pap||!r.mea||!r.tg));
+    return `<div class="bar" id="ipBar">${rb}<div class="txt"><div class="t1">${n?n+" change"+(n>1?"s":""):"No changes yet"}</div><div class="t2">${bad?"Fill in PAP, Measure and Target for each new row.":"Edit a white box, use + to add a row, or the bin to delete rows."}</div></div>
+      <button class="btn" onclick="S.ipcr='received';S.revRows=null;S.rmode=null;redraw()">Cancel</button><button class="btn pri" ${n&&!bad?"":"disabled"} onclick="sendRev()">${I.send}Send to ${HEAD.split(" ")[0]}</button></div>`; }
+  if(S.ipcr==="rev") return `<div class="bar blue"><span style="color:#1d4ed8">${I.clock}</span><div class="txt"><div class="t1">Revision requested · waiting for ${HEAD}</div><div class="t2">${revChanges().length} change(s) sent. You will be notified when the Head decides.</div></div>
+    <button class="demo" onclick="headRev(true)">Demo: Head accepts</button><button class="demo" onclick="headRev(false)">Demo: Head declines</button></div>`;
+  return `<div class="bar green"><span style="color:#15803d">${I.lock}</span><div class="txt"><div class="t1">Agreed to be rated</div><div class="t2">Signed by ${ME} on Dec 13, 2026 · Reviewed by ${HEAD}</div></div>
+    <button class="demo" onclick="S.ipcr='received';toast('Demo: IPCR set back to Received');redraw()">Demo: see it as Received</button></div>`;
+}
+function renderBarOnly(){ const b=$("ipBar"); if(b) b.outerHTML=ipcrBar(); }
+function startRev(){ S.revRows=IP.map(r=>({...r,old:{mfo:r.mfo,pap:r.pap,mea:r.mea,tg:r.tg},chg:null,note:""})); S.ipcr="revising"; redraw(); }
+function sendRev(){ S.ipcr="rev"; S.events.unshift({id:"r-sent",t:"vol",txt:`You requested a revision of your IPCR · ${revChanges().length} change(s)`,when:"Just now",go:"ipcr",read:true}); toast(`Revision request sent to ${HEAD}`); redraw(); }
+function headRev(ok){
+  if(ok){ IP=S.revRows.filter(r=>r.chg!=="del").map(r=>({...r, st:r.st||"n", acc:r.acc||"", files:r.files||[], q:r.q||"",e:r.e||"",t:r.t||"", chg:undefined, old:undefined, note:undefined}));
+    S.events.unshift({id:"r-ok",t:"ok",txt:`${HEAD} <b>accepted</b> your revision · your updated IPCR is ready to agree`,when:"Just now",go:"ipcr"}); toast("The Head accepted your changes"); }
+  else { S.events.unshift({id:"r-no",t:"rev",txt:`${HEAD} <b>declined</b> your revision · "Targets follow the office OPCR"`,when:"Just now",go:"ipcr"}); toast("The Head declined your changes"); }
+  S.revRows=null; S.ipcr="received"; redraw();
+}
+/* ---------- Print / PDF / Excel of My IPCR ---------- */
+function exportIpcr(kind){
+  $("dlMenu").classList.remove("on");
+  const rated=S.ipcr==="agreed"&&S.ver==="ongoing";
+  if(kind==="xls"){ downloadXlsx(rated); return; }
+  const w=window.open("","_blank");
+  if(!w){ toast("Allow pop-ups to print or save as PDF"); return; }
+  w.document.write(`<html><head><title>${ipcrCode()}${rated?"":"-final"}</title><style>body{margin:14px;font-family:Arial,sans-serif}${SHEET_CSS}@page{size:A4 landscape;margin:10mm}</style></head><body>${sheetHTML(rated,true)}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+  toast(kind==="pdf"?"In the print window, choose “Save as PDF”":"Opening the print window");
+}
+function askAgree(){
+  dialog(`<div class="dh"><div class="dic" style="background:#dcfce7;color:#15803d">${I.check}</div><div><h3>Agree to be rated?</h3><p>IPCR · 1st Half, CY 2027</p></div></div>
+    <div class="note" style="margin-top:14px">I, ${ME} of the Office of Human Resource Management, commit to deliver and agree to be rated on these ${IP.length} tasks for January to June 2027.<br><br>After agreeing, your IPCR is locked. ${HEAD} is notified.</div>
+    <div class="da"><button class="btn" onclick="closeD('dGen')">Cancel</button><button class="btn pri" onclick="closeD('dGen');S.ipcr='agreed';S.events.unshift({id:'a-ok',t:'ok',txt:'You agreed to your IPCR · ${HEAD} was notified',when:'Just now',go:'ipcr',read:true});toast('Agreed · your IPCR is locked');redraw()">Yes, agree</button></div>`);
+}
+
+/* ============================================================
+   4. ACCOMPLISHMENTS (what I did + proof)
+   ============================================================ */
+function renderAcc(){
+  if(S.ipcr!=="agreed"){ $("page").innerHTML=hdr("Accomplishments","What you did on each task, with proof.")+lockedCard("Agree to your IPCR first","You can record accomplishments once your IPCR is agreed.","ipcr","Go to My IPCR"); return; }
+  const done=IP.filter(r=>r.st==="d").length, pct=Math.round(done/IP.length*100);
+  let h=hdr("Accomplishments","1st Half, CY 2027 · Record what you did and upload proof. Your Head sees this in Status and Employees.")+
+   `<div class="ovr"><b style="white-space:nowrap">My progress</b><div class="pbar ${pct===100?"done":""}"><i style="width:${pct}%"></i></div><b>${pct}%</b><span class="muted" style="white-space:nowrap">${done} of ${IP.length} tasks done</span></div>
+   <div class="card" style="margin-top:14px"><table class="f"><thead><tr><th style="width:80px">MFO</th><th>Task</th><th style="width:80px">Target</th><th style="width:170px">Accomplishment</th><th style="width:150px">Status</th><th style="width:340px">Proof</th></tr></thead><tbody>`;
+  SECS.forEach((sec,si)=>{ const rs=IP.map((r,i)=>({r,i})).filter(x=>x.r.sec===si); if(!rs.length) return;
+    h+=`<tr class="sec"><td colspan="6">${sec}</td></tr>`;
+    rs.forEach(({r,i})=>{
+      h+=`<tr><td><b>${esc(r.mfo)}</b></td><td>${esc(r.pap)}<div class="muted" style="font-size:12px">${esc(r.mea)}</div>${r.vol?'<span class="tag new" style="margin-top:4px;display:inline-block">Added by volunteering</span>':""}</td><td>${esc(r.tg)}</td>
+        <td><input value="${esc(r.acc)}" placeholder="e.g. 85%" onchange="IP[${i}].acc=this.value;toast('Saved')"></td>
+        <td><select onchange="setSt(${i},this.value)" style="width:100%;font-family:inherit;font-size:13px;padding:8px;border:1px solid var(--b3);border-radius:6px;background:#fff">${[["n","Not started"],["p","In progress"],["d","Done"]].map(([k,l])=>`<option value="${k}" ${r.st===k?"selected":""}>${l}</option>`).join("")}</select></td>
+        <td><div class="proofcell"><button class="btn sm" onclick="upload(${i})">${I.upload}Upload</button><div class="files">${fileList(i)}</div></div></td></tr>`;
+    });
+  });
+  $("page").innerHTML=h+`</tbody></table></div>`;
+}
+const OPENF=new Set();
+function fileList(i){ const r=IP[i], chip=(f,j)=>`<span class="fchip" title="${esc(f[1])}" onclick="openProof(${i},${j})">${fic(f[0])}<span class="fn">${esc(f[1])}</span></span>`;
+  if(!r.files.length) return '<span class="muted" style="font-size:12px">No file yet</span>';
+  if(r.files.length===1) return chip(r.files[0],0);
+  if(OPENF.has(i)) return r.files.map(chip).join("")+`<span class="morechip" onclick="OPENF.delete(${i});redraw()">Show less</span>`;
+  return `<div style="display:flex;gap:6px;align-items:center">${chip(r.files[0],0)}<span class="morechip" title="${r.files.slice(1).map(f=>esc(f[1])).join(', ')}" onclick="OPENF.add(${i});redraw()">+${r.files.length-1}</span></div>`; }
+function setSt(i,v){ const r=IP[i]; if(v==="d"&&!r.files.length){ toast("Upload proof before marking it Done"); redraw(); return; } r.st=v; toast(`${r.mfo} marked ${({n:"Not started",p:"In progress",d:"Done"})[v]}`); redraw(); }
+function upload(i){
+  const r=IP[i];
+  dialog(`<div class="dh"><div class="dic" style="background:var(--blue50);color:var(--blue)">${I.upload}</div><div><h3>Add proof</h3><p>${esc(r.mfo)} · ${esc(r.pap)}</p></div></div>
+    <label>Files</label>
+    <label class="drop" id="drop" for="pfFile"><b>Click to choose files</b> or drag them here<br><span class="muted" style="font-size:12px">PDF, Word, Excel or photos · up to 10 MB each</span></label>
+    <input type="file" id="pfFile" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="display:none" onchange="pickFiles(this.files)">
+    <div id="pfList" style="margin-top:10px"></div>
+    <label>Description (optional)</label><input id="pfDesc" placeholder="e.g. Signed attendance sheet for the June training" style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--b3);border-radius:8px">
+    <div class="da"><button class="btn" onclick="closeD('dGen')">Cancel</button><button class="btn pri" id="pfAdd" disabled onclick="addFiles(${i})">${I.upload}Add proof</button></div>`);
+  const d=$("drop"); PICK=[];
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over");}; d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");pickFiles(e.dataTransfer.files);};
+}
+let PICK=[];
+const kindOf=n=>/\.(jpe?g|png)$/i.test(n)?"img":/\.xlsx?$/i.test(n)?"xls":"pdf";
+function pickFiles(fl){ PICK=[...PICK,...[...fl].map(f=>f.name)]; $("pfList").innerHTML=PICK.map((n,k)=>`<div class="pickrow">${fic(kindOf(n))}<span class="fn">${esc(n)}</span><button class="ib" style="border:0;width:24px;height:24px" onclick="PICK.splice(${k},1);pickFiles([])">✕</button></div>`).join(""); $("pfAdd").disabled=!PICK.length; }
+function addFiles(i){ const r=IP[i]; PICK.forEach(n=>r.files.push([kindOf(n),n])); if(r.st==="n") r.st="p"; closeD("dGen"); toast(`${PICK.length} file${PICK.length>1?"s":""} added to ${r.mfo}`); PICK=[]; redraw(); }
+function lockedCard(t,d,pg,btn){ return `<div class="card"><div class="empty"><div style="width:56px;height:56px;border-radius:50%;background:var(--s100);display:grid;place-items:center;margin:auto;color:var(--s500)">${I.lock}</div><h3>${t}</h3><div>${d}</div><button class="btn pri" style="margin-top:18px" onclick="go('${pg}')">${btn}</button></div></div>`; }
+
+/* proof preview drawer */
+const PF={i:0,j:0};
+function openProof(i,j){ PF.i=i; PF.j=j; drawProof(); $("shade").classList.add("on"); $("drawer").classList.add("on"); }
+function closeProof(){ $("drawer").classList.remove("on"); $("shade").classList.remove("on"); }
+function drawProof(){
+  const r=IP[PF.i], f=r.files[PF.j];
+  const page = f[0]==="img" ? `<div class="pg" style="display:grid;place-items:center;background:linear-gradient(135deg,#dbeafe,#e0e7ff)"><div style="text-align:center;color:#3730a3;font-weight:600">Photo preview</div></div>`
+    : `<div class="pg"><div style="height:12px;width:60%;background:#e2e8f0;border-radius:4px"></div>${Array.from({length:16},()=>`<div class="ln"></div>`).join("")}</div>`;
+  $("drawer").innerHTML=`<div style="display:flex;justify-content:space-between"><div><div class="muted">${esc(r.mfo)} · ${esc(r.pap)}</div><h3 style="font-size:18px;margin-top:4px">${esc(f[1])}</h3><div class="muted" style="margin-top:4px">Uploaded by you</div></div>
+    <button class="ib" style="color:var(--s500);border:0" onclick="closeProof()">✕</button></div><div class="doc">${page}</div>
+    <div style="display:flex;gap:10px;margin-top:18px"><button class="btn red" onclick="IP[${PF.i}].files.splice(${PF.j},1);if(!IP[${PF.i}].files.length&&IP[${PF.i}].st==='d')IP[${PF.i}].st='p';closeProof();toast('File removed');redraw()">${I.trash}Remove file</button></div>`;
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeProof(); });
+
+/* ============================================================
+   5. MY RATING (self-rate Q, E, T and submit to the Head)
+   ============================================================ */
+function finalRating(){ const rs=IP.filter(r=>r.w&&avgOf(r)!=null); if(!rs.length) return null; return rs.reduce((a,r)=>a+avgOf(r)*r.w/100,0); }
+function allRated(){ return IP.every(r=>!r.w||avgOf(r)!=null); }
+const adjOrSoFar = fr => fr==null?"Rate a task to start": allRated()? adjectival(fr) : "So far · not all tasks rated yet";
+function renderRate(){
+  if(S.ipcr!=="agreed"){ $("page").innerHTML=hdr("My Rating","Rate yourself on each task, then submit to your Head.")+lockedCard("Agree to your IPCR first","You can rate yourself once your IPCR is agreed and your tasks are done.","ipcr","Go to My IPCR"); return; }
+  const lock=S.rated==="submitted", fr=finalRating(), totW=IP.reduce((a,r)=>a+(r.w||0),0);
+  const ready=IP.every(r=>r.st==="d"&&r.q&&r.e&&r.t);
+  const sel=(i,k)=>{ const r=IP[i], dis=lock||r.st!=="d"; return `<select ${dis?`disabled title="${lock?"Already submitted":"Mark this task Done in Accomplishments to rate it"}"`:""} onchange="IP[${i}].${k}=this.value;redraw()" style="width:50px;font-family:inherit;font-size:13px;padding:6px 4px;border:1px solid var(--b3);border-radius:6px;background:${dis?"var(--page)":"#fff"};color:var(--ink)"><option value=""></option>${[5,4,3,2,1].map(v=>`<option ${String(r[k])===String(v)?"selected":""}>${v}</option>`).join("")}</select>`; };
+  let h=hdr(`My Rating ${lock?'<span class="pill p-sent">Submitted</span>':""}`,`1st Half, CY 2027 · ${lock?`Submitted to ${HEAD}. Your Head gives the final rating.`:"Rate each finished task from 1 to 5. Your Head reviews and gives the final rating."}`)+
+   `<div class="c3" style="grid-template-columns:1fr 1fr 2fr"><div class="cc"><div class="muted">My Final Average Rating</div><b class="big">${fr?fr.toFixed(2):"—"}</b><div class="muted" style="margin-top:6px">${adjOrSoFar(fr)}</div></div>
+    <div class="cc"><div class="muted">Weights</div><b class="big">${totW}%</b><div class="muted" style="margin-top:6px">${totW===100?"Set by your Head · adds up to 100%":"Your Head still has to set weights"}</div></div>
+    <div class="cc"><div class="muted">Rating guide (SPMS)</div><div style="font-size:13px;margin-top:8px;line-height:1.7"><b>5</b> Outstanding: 130% or more of target · <b>4</b> Very Satisfactory: 115–129%<br><b>3</b> Satisfactory: 100–114% · <b>2</b> Unsatisfactory: 51–99% · <b>1</b> Poor: 50% or less</div></div></div>
+   <div class="card" style="margin-top:16px"><table class="f"><thead><tr><th style="width:72px">MFO</th><th>Task</th><th style="width:60px">Target</th><th style="width:120px">Accomplishment</th><th style="width:62px">Weight</th><th style="width:60px">Q</th><th style="width:60px">E</th><th style="width:60px">T</th><th style="width:48px">A</th><th style="width:56px">Score</th><th style="width:226px">Proof</th></tr></thead><tbody>`;
+  SECS.forEach((sec,si)=>{ const rs=IP.map((r,i)=>({r,i})).filter(x=>x.r.sec===si); if(!rs.length) return;
+    h+=`<tr class="sec"><td colspan="11">${sec}</td></tr>`;
+    rs.forEach(({r,i})=>{ const a=avgOf(r);
+      h+=`<tr><td><b>${esc(r.mfo)}</b></td><td>${esc(r.pap)}</td><td>${esc(r.tg)}</td><td>${lock?`<b>${esc(r.acc)||"—"}</b>`:`<input value="${esc(r.acc)}" placeholder="e.g. 85%" style="width:100%;font-family:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--b3);border-radius:6px" onchange="IP[${i}].acc=this.value;toast('Saved · also updated in Accomplishments')">`}</td><td>${r.w?r.w+"%":'<span class="muted">—</span>'}</td>
+        <td>${sel(i,"q")}</td><td>${sel(i,"e")}</td><td>${sel(i,"t")}</td><td><b>${a?a.toFixed(2):"—"}</b></td><td>${a&&r.w?(a*r.w/100).toFixed(2):"—"}</td><td><div class="proofcell">${lock?"":`<button class="btn sm ibtn" title="Add proof" onclick="upload(${i})">${I.upload}</button>`}<div class="files">${fileList(i)}</div></div></td></tr>`; });
+  });
+  h+=`<tr class="tot"><td colspan="9" style="padding:12px 20px">Final Average Rating</td><td><b>${fr?fr.toFixed(2):"—"}</b></td><td></td></tr></tbody></table></div>`;
+  if(lock) h+=`<div class="bar blue"><span style="color:#1d4ed8">${I.clock}</span><div class="txt"><div class="t1">Submitted to ${HEAD}</div><div class="t2">Your Head checks your proof and gives the final rating. Then the OHRM validates it.</div></div></div>`;
+  else h+=`<div class="bar"><div class="txt"><div class="t1">${ready?"Ready to submit":`${IP.filter(r=>r.q&&r.e&&r.t).length} of ${IP.length} tasks rated`}</div><div class="t2">${ready?"Your Head will review your self-rating. Final submission is due Jul 31, 2027.":"Every task must be Done and have Q, E and T before you can submit."}</div></div>
+     <button class="btn pri" ${ready?"":"disabled"} onclick="S.rated='submitted';S.events.unshift({id:'s-sub',t:'ok',txt:'You submitted your self-rated IPCR to ${HEAD}',when:'Just now',go:'rate',read:true});toast('Submitted to ${HEAD}');redraw()">${I.send}Submit to ${HEAD.split(" ")[0]}</button></div>`;
+  $("page").innerHTML=h;
+}
+
+/* ============================================================
+   6. DEADLINES (IPCR dates set by the OHRM)
+   ============================================================ */
+function renderDl(){
+  const L=[
+    {lab:"Agree on targets",help:"Employee and Dean / Head agree",date:"2027-01-10",done:S.ipcr==="agreed",note:S.ipcr==="agreed"?"You agreed on Dec 13, 2026":"Your IPCR is not agreed yet"},
+    {lab:"Final submission",help:"Self-rated, then rated by the Dean / Head",date:"2027-07-31",done:S.rated==="submitted",note:S.rated==="submitted"?"You submitted your self-rating":`${IP.filter(r=>r.st==="d").length} of ${IP.length} tasks done`}];
+  const pill=x=>{ if(x.done) return '<span class="st st-ok">Done</span>'; const d=daysTo(x.date); return `<span class="st ${d<=30?"st-rev":"st-none"}">${d} days left</span>`; };
+  $("page").innerHTML=hdr("Deadlines","Set by the OHRM for each rating period. You get a reminder 3 days before each one.")+
+   `<div style="display:flex;align-items:center;gap:14px;margin-top:22px"><div style="background:#fff;border:1px solid var(--b);border-radius:8px;padding:11px 16px;font-size:14px"><span class="muted" style="font-size:14px">Rating period:</span> <b style="font-weight:600">1st Half, CY 2027</b></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--s600)">${I.lock.replace('class="i"','class="i" style="width:16px"')}Forms lock after each deadline</div></div>
+   <div class="card" style="margin-top:16px;max-width:760px"><div style="padding:18px 20px;border-bottom:1px solid var(--b)"><div style="font-size:16px;font-weight:600">IPCR deadlines</div><div class="muted" style="font-size:12px;margin-top:3px">For your IPCR</div></div>
+   ${L.map(x=>`<div class="dl-row"><div style="flex:1"><div style="font-size:14px;font-weight:600">${x.lab}</div><div class="muted" style="font-size:12px;margin-top:3px">${x.help}</div><div style="font-size:12px;margin-top:8px;color:#334155">${x.note}</div></div>
+     <div style="text-align:right"><div class="dl-date">${I.cal}${fmtD(x.date)}</div><div style="margin-top:8px">${pill(x)}</div></div></div>`).join("")}</div>`;
+}
+
+/* ============================================================
+   7. NOTIFICATIONS
+   ============================================================ */
+const NT={tab:"all"};
+const NI={ok:["#dcfce7","#15803d",I.check],rev:["#ffedd5","#c2410c",I.pen],time:["#fef3c7","#92400e",I.clock],doc:["#dbeafe","#1d4ed8",I.doc],vol:["#ede9fe","#6d28d9",I.hand]};
+function notes(){
+  const L=[...S.events];
+  if(S.ipcr==="agreed"){ const n=IP.filter(r=>r.st==="n"); if(n.length) L.push({id:"n-rem",t:"time",txt:`Reminder: <b>${n.map(r=>r.mfo).join(", ")}</b> not started yet`,when:"Today, 6:00 AM",go:"acc"}); }
+  L.push({id:"n-final",t:"doc",txt:`The office OPCR is final · you can now <b>volunteer</b> for tasks`,when:"Dec 14, 2026",go:"office"});
+  L.push({id:"n-sent",t:"doc",txt:`${HEAD} sent your IPCR for 1st Half, CY 2027 · 7 tasks`,when:"Dec 13, 2026",go:"ipcr"});
+  L.forEach(x=>{ if(x.read) S.ntRead.add(x.id); });
+  return L;
+}
+function updateBadge(){ const u=notes().filter(x=>!S.ntRead.has(x.id)).length, b=$("ntBadge"); b.textContent=u||""; b.style.display=u?"":"none"; }
+function renderNt(){
+  const L=notes(), un=L.filter(x=>!S.ntRead.has(x.id)), show=NT.tab==="unread"?un:L; window._nt=show;
+  $("page").innerHTML=hdr("Notifications","Updates from your Head, the OHRM and deadline reminders.",`<button class="btn" ${un.length?"":"disabled"} onclick="notes().forEach(x=>S.ntRead.add(x.id));redraw()">${I.check}Mark all as read</button>`)+
+   `<div class="card"><div class="tabs"><div class="${NT.tab==="all"?"on":""}" onclick="NT.tab='all';redraw()">All</div><div class="${NT.tab==="unread"?"on":""}" onclick="NT.tab='unread';redraw()">Unread (${un.length})</div></div>
+   ${show.length?show.map((x,i)=>{const [bg,fg,ic]=NI[x.t], u=!S.ntRead.has(x.id); return `<div class="nt ${u?"un":""}" onclick="S.ntRead.add(window._nt[${i}].id);go(window._nt[${i}].go)"><div class="nic" style="background:${bg};color:${fg}">${ic}</div><div style="flex:1"><div style="font-size:14px">${x.txt}</div><div class="muted" style="margin-top:3px">${x.when}</div></div><span class="dot" style="background:${u?"#2563eb":"transparent"}"></span></div>`;}).join(""):'<div class="empty" style="padding:50px">Nothing here.</div>'}</div>`;
+}
+
+go("dash");
+
+</script>
+</body>
+</html>

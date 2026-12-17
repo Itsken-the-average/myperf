@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyPerf · My OPCR (Head)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--blue50:#eff6ff;--page:#f8fafc;--b:#e2e8f0;--b3:#cbd5e1;--ink:#0f172a;--s800:#1e293b;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s100:#f1f5f9;--red:#dc2626;--green:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--page);color:var(--ink);display:flex;min-height:100vh}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+/* sidebar */
+aside{width:256px;background:#fff;border-right:1px solid var(--b);display:flex;flex-direction:column;padding:16px 12px;position:fixed;top:0;bottom:0}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 4px 20px}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--s100);border:1px solid var(--b3);font-size:8px;color:var(--s500);display:grid;place-items:center}
+.brand b{font-size:19px;color:var(--blue)}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;background:var(--blue50);color:var(--blue);font-weight:500;font-size:14px;border-left:3px solid var(--blue)}
+.user{margin-top:auto;border:1px solid var(--b);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:12px;position:relative;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.user .n{font-size:14px;font-weight:600}.user .r{font-size:12px;color:var(--s500)}
+.menu{position:absolute;bottom:62px;left:0;right:0;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0f172a1f;padding:6px;display:none}
+.menu.on{display:block}.menu div{padding:9px 10px;border-radius:6px;font-size:14px;display:flex;gap:10px;align-items:center}.menu div:hover{background:var(--s100)}
+/* main */
+main{margin-left:256px;flex:1;padding:28px 32px 40px;max-width:1184px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:28px;font-weight:700;display:flex;align-items:center;gap:14px}
+.pill{font-size:12px;font-weight:600;padding:4px 14px;border-radius:999px}
+.p-draft{background:#fef3c7;color:#92400e}.p-sent{background:#dbeafe;color:#1d4ed8}.p-agreed{background:#dcfce7;color:#15803d}
+.sub{color:var(--s500);font-size:14px;margin-top:8px}
+.toggle{display:flex;background:var(--s100);border:1px solid var(--b);border-radius:10px;padding:3px}
+.toggle button{border:0;background:none;padding:8px 20px;border-radius:7px;font-size:14px;font-weight:500;color:var(--s600);display:flex;gap:8px;align-items:center}
+.toggle button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0f172a1a}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;margin-top:22px;overflow:hidden}
+/* form */
+table.f{width:100%;border-collapse:collapse;font-size:13px}
+.f th{background:var(--page);text-align:left;color:var(--s500);font-weight:600;font-size:12px;padding:15px 10px;border-bottom:1px solid var(--b)}
+.f th:first-child,.f td:first-child{padding-left:20px}
+.f td{padding:9px 10px;border-top:1px solid var(--s100);vertical-align:middle}
+.f tr.sec td{background:#eff6ff80;font-weight:700;color:var(--s800);padding:9px 20px}
+.f input{width:100%;font-family:inherit;font-size:13px;font-weight:500;padding:8px 11px;border:1px solid var(--b3);border-radius:6px;color:var(--ink);background:#fff;outline:none}
+.f input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb26}
+.f input.ed{background:#fef9c3;border-color:#facc15}
+.f input:disabled{background:var(--page);color:var(--s600);border-color:var(--b)}
+.f .meas{color:var(--s500)}
+.f tr.rm td{background:#fef2f2;color:var(--s400)}.f tr.rm .st{text-decoration:line-through}
+.ib{width:33px;height:33px;border:1px solid var(--b3);border-radius:6px;background:#fff;color:#b91c1c;display:grid;place-items:center}
+.ib:hover{background:#fef2f2}.ib:disabled{opacity:.4;cursor:default}
+.tag{font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;background:#fee2e2;color:#b91c1c;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:11px 18px;border-radius:8px;border:1px solid var(--b3);background:#fff;color:var(--s800)}
+.btn.sm{font-size:12px;padding:7px 10px;border-radius:6px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+/* bar */
+.bar{margin-top:16px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:10px 20px;display:flex;align-items:center;gap:12px;min-height:64px}
+.bar .txt{flex:1}.bar .t1{font-weight:600;font-size:14px}.bar .t2{font-size:12px;color:var(--s500);margin-top:2px}
+.bar.blue{background:#eff6ff;border-color:#bfdbfe}.bar.blue .t1{color:#1d4ed8}
+.bar.green{background:#f0fdf4;border-color:#bbf7d0}.bar.green .t1{color:#15803d}
+.demo{font-size:12px;color:var(--blue);background:none;border:1px dashed #93c5fd;border-radius:6px;padding:6px 10px}
+/* excel */
+.xl-file{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--b);font-size:13px;color:var(--s600)}
+.xl-file b{color:var(--ink)}
+.xl-fx{display:flex;border-bottom:1px solid var(--b);font-size:13px}
+.xl-fx .ref{width:70px;padding:7px 10px;border-right:1px solid var(--b);color:var(--s600);font-weight:600}
+.xl-fx .fx{padding:7px 10px;color:var(--s400);font-style:italic;border-right:1px solid var(--b)}
+.xl-fx .val{padding:7px 10px;flex:1}
+.xl-wrap{overflow:auto;max-height:520px}
+table.x{border-collapse:collapse;font-size:12px;min-width:1300px}
+.x th,.x td{border:1px solid var(--b);padding:6px 8px;white-space:nowrap}
+.x thead th{background:var(--s100);color:var(--s500);font-weight:600;position:sticky;top:0;z-index:1}
+.x td.rn{background:var(--s100);color:var(--s500);text-align:center;width:36px}
+.x td[contenteditable=true]{background:#fff;cursor:text}
+.x td[contenteditable=true]:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.x td.ed{background:#fef9c3}
+.x td.lock{color:var(--s500)}
+.x tr.hd td{background:#f8fafc;font-weight:700}
+.x tr.sec td{background:#eff6ff;font-weight:700}
+.x tr.rm td:not(.rn){background:#fef2f2;color:var(--s400);text-decoration:line-through}
+.x tr.tot td{font-weight:700;background:var(--page)}
+/* dialog */
+.ov{position:fixed;inset:0;background:#0f172a73;display:none;place-items:center;z-index:50}
+.ov.on{display:grid}
+.dlg{background:#fff;border-radius:14px;width:460px;padding:26px 28px;box-shadow:0 12px 28px #0f172a33}
+.dh{display:flex;gap:14px;align-items:center}
+.dic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.dh h3{font-size:18px}.dh p{font-size:13px;color:var(--s600);margin-top:2px}
+.dlg label{display:block;font-size:13px;font-weight:600;margin:22px 0 8px}
+.dlg select,.dlg textarea{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--b3);border-radius:8px}
+.dlg textarea{height:80px;resize:none}
+.note{font-size:12px;color:var(--s500);margin-top:14px;line-height:1.5}
+.da{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.tools{display:flex;gap:10px;align-items:center;position:relative}
+.binbtn{width:42px;height:42px;border:1px solid var(--b);border-radius:10px;background:#fff;color:#b91c1c;display:grid;place-items:center}
+.binbtn:hover{background:#fef2f2}.binbtn.plus{color:#16a34a}.binbtn.plus:hover{background:#f0fdf4}.binbtn:disabled{opacity:.4;cursor:default;background:#fff}
+.rmenu{position:absolute;top:50px;left:0;width:210px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0f172a1f;padding:6px;display:none;z-index:20}
+.rmenu.on{display:block}
+.rmenu div{display:flex;gap:10px;align-items:center;padding:10px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer}
+.rmenu div:hover{background:var(--s100)}
+.f tr.add td{background:#f0fdf4}
+.tag.new{background:#dcfce7;color:#15803d}
+.x tr.add td:not(.rn){background:#f0fdf4}
+.dlg input{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--b3);border-radius:8px}
+.grid2{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.dlg .grid2 label{margin-top:16px}
+.binbtn.act{background:#fef2f2;border-color:#fca5a5}.binbtn.plus.act{background:#f0fdf4;border-color:#86efac}
+.f input[type=checkbox]{width:18px;height:18px;accent-color:#dc2626;cursor:pointer}
+.f tr.picked td{background:#fef2f2}
+.secadd{float:right;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#15803d;background:#fff;border:1px dashed #86efac;border-radius:6px;padding:5px 10px;margin:-4px 0}
+.secadd:hover{background:#f0fdf4}
+.nav{cursor:pointer;margin-bottom:4px;border-left:3px solid transparent;background:none;color:var(--s600)}
+.nav.on{background:var(--blue50);color:var(--blue);border-left-color:var(--blue)}
+.nav:not(.on):hover{background:var(--s100)}
+.lockcell{background:var(--page);border:1px solid var(--b);border-radius:6px;padding:8px 11px;color:var(--s600);font-weight:500}
+.assign{min-height:35px;border:1px dashed var(--b3);border-radius:6px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;cursor:pointer;background:#fff}
+.assign:hover{border-color:var(--blue)}
+.assign.ph{color:var(--s400);font-size:13px}
+.assign.done{border-style:solid}
+.assign.ro{cursor:default;border-style:solid;background:var(--page)}
+.chip{font-size:12px;font-weight:600;background:var(--blue50);color:#1d4ed8;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip.all{background:#dcfce7;color:#15803d}
+.pop{position:absolute;width:300px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 12px 28px #0f172a26;z-index:40;display:none}
+.pop.on{display:block}
+.pop .srch{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--b);padding:10px 12px;color:var(--s500)}
+.pop .srch input{border:0;outline:none;font-family:inherit;font-size:14px;flex:1}
+.pop .lst{max-height:260px;overflow:auto;padding:6px}
+.pop label{display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;font-size:14px;cursor:pointer}
+.pop label:hover{background:var(--s100)}
+.pop label input{width:16px;height:16px;accent-color:var(--blue)}
+.pop .av2{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-size:10px;font-weight:700;display:grid;place-items:center}
+.pop .sep{border-top:1px solid var(--b);margin:4px 0}
+.pop .foot{border-top:1px solid var(--b);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--s500)}
+.empty{text-align:center;padding:70px 20px;color:var(--s500)}
+.empty h3{color:var(--ink);font-size:18px;margin:14px 0 6px}
+.emp-top{display:flex;gap:12px;margin-top:22px}
+.searchbox{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--b);border-radius:10px;padding:0 14px;color:var(--s500)}
+.searchbox input{border:0;outline:none;font-family:inherit;font-size:14px;flex:1;padding:12px 0}
+table.e{width:100%;border-collapse:collapse;font-size:14px}
+.e th{background:var(--page);text-align:left;color:var(--s500);font-weight:600;font-size:12px;padding:14px 20px;border-bottom:1px solid var(--b)}
+.e td{padding:12px 20px;border-top:1px solid var(--s100)}
+.e tr:hover td{background:#f8fafc}
+.who{display:flex;align-items:center;gap:12px;font-weight:600}
+.av3{width:34px;height:34px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:700;display:grid;place-items:center}
+.st{display:inline-block;min-width:118px;text-align:center;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px}
+.st-none{background:var(--s100);color:var(--s500)}.st-rec{background:#dbeafe;color:#1d4ed8}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--s600);background:none;border:0;margin-bottom:14px}
+.back:hover{color:var(--blue)}
+.ipcr-meta{display:grid;grid-template-columns:1.5fr 1.4fr 1fr .6fr;border-bottom:1px solid var(--b)}
+.ipcr-meta div{padding:14px 20px;font-size:13px;color:var(--s500);border-right:1px solid var(--b)}
+.ipcr-meta div:last-child{border-right:0}
+.ipcr-meta b{display:block;color:var(--ink);font-size:14px;margin-top:3px}
+table.v{width:100%;border-collapse:collapse;font-size:13px}
+.v th{background:var(--page);text-align:left;color:var(--s500);font-weight:600;font-size:12px;padding:12px 10px;border-bottom:1px solid var(--b);white-space:nowrap}
+.v td{padding:12px 10px;border-top:1px solid var(--s100);color:var(--s800)}
+.v th:first-child,.v td:first-child{padding-left:20px}
+.v tr.sec td{background:#eff6ff80;font-weight:700}
+.v .blank{color:var(--s400);text-align:center}
+.v tr.tot td{background:var(--page);font-weight:700}
+.st-ok{background:#dcfce7;color:#15803d}.st-rev{background:#ffedd5;color:#c2410c}
+.p-rev{background:#ffedd5;color:#c2410c}
+.v tr.ch-del td{background:#fef2f2;color:var(--s400)}.v tr.ch-del td.s{text-decoration:line-through}
+.v tr.ch-add td{background:#f0fdf4}
+.v tr.ch-edit td{background:#fffbeb}
+.old{color:var(--s400);text-decoration:line-through;margin-right:6px}.new{background:#fef9c3;border-radius:4px;padding:2px 6px;font-weight:600}
+.ctag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ctag.edit{background:#fef3c7;color:#92400e}.ctag.del{background:#fee2e2;color:#b91c1c}.ctag.add{background:#dcfce7;color:#15803d}
+.cnote{font-size:12px;color:var(--s600);font-style:italic;margin-top:4px}
+.cnote.none{color:var(--s400)}
+.x tr.ch-del td:not(.rn){background:#fef2f2;color:var(--s400);text-decoration:line-through}
+.x tr.ch-add td:not(.rn){background:#f0fdf4}
+.x td.chg{background:#fef9c3}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--s600);padding:10px 20px;border-bottom:1px solid var(--b)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pbar{height:8px;background:var(--s100);border-radius:99px;overflow:hidden;width:220px}
+.pbar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.pbar.done i{background:var(--green)}
+.prow{cursor:pointer}
+.prow td:first-child .chev{transition:.2s;color:var(--s400)}
+.prow.open td:first-child .chev{transform:rotate(90deg)}
+.sub-t td{background:#f8fafc;padding:0 20px 14px 66px!important;border-top:0!important}
+.tasks{display:grid;gap:6px}
+.task{display:grid;grid-template-columns:90px 1fr 140px 120px;gap:12px;align-items:center;background:#fff;border:1px solid var(--b);border-radius:8px;padding:9px 14px;font-size:13px}
+.ts{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;text-align:center}
+.ts-done{background:#dcfce7;color:#15803d}.ts-prog{background:#dbeafe;color:#1d4ed8}.ts-not{background:var(--s100);color:var(--s500)}
+.ovr{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:16px 20px;margin-top:22px}
+.ovr .pbar{flex:1;width:auto;height:10px}
+.nav .bdg{margin-left:auto;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.fchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border:1px solid var(--b);border-radius:6px;padding:4px 8px;background:#fff;color:var(--s800);margin:2px 4px 2px 0;cursor:pointer;white-space:nowrap}
+.fchip:hover{border-color:var(--blue);background:var(--blue50)}
+.shade{position:fixed;inset:0;background:#0f172a40;z-index:45;display:none}.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;width:520px;height:100vh;background:#fff;border-left:1px solid var(--b);padding:24px;z-index:46;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column;visibility:hidden}
+.drawer.on{transform:none;visibility:visible;box-shadow:-12px 0 28px #0f172a1f}
+.doc{flex:1;margin-top:18px;border:1px solid var(--b);border-radius:10px;background:var(--page);padding:28px;min-height:0}
+.doc .pg{background:#fff;height:100%;border-radius:6px;box-shadow:0 2px 8px #0f172a14;padding:28px;overflow:hidden}
+.ln{height:8px;background:#f1f5f9;border-radius:4px;margin-top:10px}
+.c3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:22px}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.cc{background:#fff;border:1px solid var(--b);border-radius:12px;padding:20px}
+.cc .muted,.muted{color:var(--s500);font-size:13px}
+.cc .big{font-size:22px;font-weight:700;display:block;margin-top:8px}
+.cc h4{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.act{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--s100);font-size:14px}
+.cc h4+.act{border-top:0}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.link{font-size:14px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:14px}
+.dl-row{display:flex;align-items:center;gap:16px;padding:18px 20px;border-top:1px solid var(--s100)}
+.dl-row:first-of-type{border-top:0}
+.dl-date{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-weight:700;font-size:15px}
+.nt{display:flex;gap:14px;padding:16px 20px;border-top:1px solid var(--s100);align-items:center;cursor:pointer}
+.nt:hover{background:#f8fafc}.nt.un{background:#f5f9ff}
+.nic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--b);padding:0 20px}
+.tabs div{padding:12px 14px;font-size:14px;font-weight:600;color:var(--s500);border-bottom:2px solid transparent;cursor:pointer}
+.tabs div.on{color:var(--blue);border-color:var(--blue)}
+.tools{display:flex;gap:10px;align-items:flex-start}
+.dlmenu{position:absolute;top:48px;right:0;width:210px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px #0f172a1f;padding:6px;display:none;z-index:30}
+.dlmenu.on{display:block}.dlmenu div{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-size:14px;cursor:pointer}.dlmenu div:hover{background:var(--s100)}
+table.xs{border-collapse:collapse;table-layout:fixed;font-family:Arial,sans-serif;font-size:12px;color:#111;background:#fff}table.xs td{padding:3px 5px;overflow:hidden;line-height:1.25;border:1px solid #eef2f6}table.xs td.wr{white-space:pre-wrap;word-wrap:break-word}table.xs td:not(.wr){white-space:nowrap}table.xs td.b-all{border:1px solid #333}table.xs td.b-lr{border-left:1px solid #333;border-right:1px solid #333}table.xs td.b-b{border-bottom:1px solid #333}
+table.xs thead th{position:sticky;top:0;background:#f1f5f9;color:#64748b;font-weight:600;font-size:11px;border:1px solid #e2e8f0;padding:4px;z-index:1}
+table.xs td.rn{background:#f1f5f9;color:#64748b;text-align:center;font-size:11px;border:1px solid #e2e8f0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;transition:.25s;z-index:60;opacity:0}
+.toast.on{transform:translateX(-50%);opacity:1}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand"><div class="logo"><img src="../msun-logo.png" alt="MSU-Naawan" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></div><b>MyPerf</b></div>
+  <div class="nav" id="navDash" onclick="go('dash')"><svg class="i" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Dashboard</div>
+  <div class="nav" id="navOpcr" onclick="go('opcr')"><svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="12" cy="13" r="2"/><path d="M8 19a4 4 0 0 1 8 0"/></svg>My OPCR</div>
+  <div class="nav" id="navCas" onclick="go('cascade')"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5"/><path d="M5 17v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/></svg>Cascade</div>
+  <div class="nav" id="navEmp" onclick="go('emp')"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees</div>
+  <div class="nav" id="navSt" onclick="go('status')"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Status</div>
+  <div class="nav" id="navDl" onclick="go('dl')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Deadlines</div>
+  <div class="nav" id="navNt" onclick="go('nt')"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifications<span class="bdg" id="ntBadge"></span></div>
+  <div class="user" onclick="document.getElementById('menu').classList.toggle('on')">
+    <div class="av">DB</div><div><div class="n">Delyn M. Bucay</div><div class="r">Head · OHRM</div></div>
+    <svg class="i" viewBox="0 0 24 24" style="margin-left:auto;color:#64748b;width:16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+    <div class="menu" id="menu"><div onclick="toast('Profile (not part of this demo)')">Profile</div><div onclick="parent.postMessage('myperf-logout','*')" style="color:#b91c1c">Log out</div></div>
+  </div>
+</aside>
+
+<main>
+ <div id="pgOpcr">
+  <div class="top">
+    <div>
+      <h1>My OPCR <span class="pill" id="pill"></span></h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="tools">
+    <div style="position:relative" id="opDl"><button class="btn" onclick="event.stopPropagation();document.getElementById('opDlMenu').classList.toggle('on')"><svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download<svg class="i" viewBox="0 0 24 24" style="width:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="dlmenu" id="opDlMenu" onclick="event.stopPropagation()">
+        <div onclick="exportOpcr('print')"><svg class="i" viewBox="0 0 24 24" style="width:15px;color:#475569"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</div>
+        <div onclick="exportOpcr('pdf')"><svg class="i" viewBox="0 0 24 24" style="width:15px;color:#dc2626"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>Download as PDF</div>
+        <div onclick="exportOpcr('xls')"><svg class="i" viewBox="0 0 24 24" style="width:15px;color:#16a34a"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>Download as Excel</div>
+      </div></div>
+    <div class="toggle">
+      <button id="tForm" class="on" onclick="setView('form')"><svg class="i" viewBox="0 0 24 24" style="width:16px"><rect x="3" y="7" width="18" height="10" rx="2"/></svg>Form</button>
+      <button id="tXl" onclick="setView('excel')"><svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>Excel</button>
+    </div>
+    </div>
+  </div>
+
+  <div class="card" id="body"></div>
+  <div class="bar" id="bar"></div>
+ </div>
+ <div id="pgCas" style="display:none"></div>
+ <div id="pgEmp" style="display:none"></div>
+ <div id="pgSt" style="display:none"></div>
+ <div id="pgDash" style="display:none"></div>
+ <div id="pgDl" style="display:none"></div>
+ <div id="pgNt" style="display:none"></div>
+</main>
+<div class="pop" id="pop" onclick="event.stopPropagation()">
+  <div class="srch"><svg class="i" viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="popQ" placeholder="Search employee name" oninput="drawPop()"></div>
+  <div class="lst" id="popL"></div>
+  <div class="foot"><span id="popN"></span><button class="btn sm pri" onclick="closePop()">Done</button></div>
+</div>
+
+<!-- remove dialog -->
+<div class="ov" id="dRemove"><div class="dlg">
+  <div class="dh"><div class="dic" style="background:#fee2e2;color:#b91c1c"><svg class="i" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+    <div><h3>Delete these rows?</h3><p>Ask the OME to remove a row from your OPCR</p></div></div>
+  <label>Rows to delete</label>
+  <div id="rmList" style="font-size:14px;line-height:1.8;background:#fef2f2;border-radius:8px;padding:8px 12px;color:#991b1b"></div>
+  <label>Why should it be removed?</label>
+  <select id="rmReason"><option>Not part of our office's work</option><option>Already covered by another row</option><option>Other reason</option></select>
+  <div class="note">The OME decides when you submit for revision.<br>Until then, the row is only marked, not deleted.</div>
+  <div class="da"><button class="btn" onclick="closeD('dRemove')">Cancel</button><button class="btn red" onclick="confirmRemove()">Mark to remove</button></div>
+</div></div>
+
+<!-- add dialog -->
+<div class="ov" id="dAdd"><div class="dlg">
+  <div class="dh"><div class="dic" style="background:#dcfce7;color:#15803d"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></div>
+    <div><h3>Add a row</h3><p>Ask the OME to add work your office does</p></div></div>
+  <label>Section</label>
+  <select id="adSec"></select>
+  <div class="grid2"><div><label>MFO</label><input id="adMfo" placeholder="OHRM.7"></div><div><label>PAP</label><input id="adPap" placeholder="e.g. Employee wellness program"></div></div>
+  <label>Measure</label><input id="adMea" placeholder="e.g. Personnel who joined wellness activities">
+  <div class="grid2"><div><label>Target</label><input id="adTg" placeholder="80%"></div><div></div></div>
+  <div class="note">The OME decides when you submit for revision.</div>
+  <div class="da"><button class="btn" onclick="closeD('dAdd')">Cancel</button><button class="btn pri" onclick="confirmAdd()">Add row</button></div>
+</div></div>
+
+<!-- agree dialog -->
+<div class="ov" id="dAgree"><div class="dlg">
+  <div class="dh"><div class="dic" style="background:#dcfce7;color:#15803d"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div><h3>Agree to be rated?</h3><p>OHRM OPCR · 1st Half, CY 2027</p></div></div>
+  <div class="note">Once you agree, this OPCR is signed and locked for the 1st Half. You can only change it later by revising it.<br><b style="color:#0f172a">All OHRM employees will be notified that the OPCR is ready</b>, so they can start their IPCR.</div>
+  <div class="da"><button class="btn" onclick="closeD('dAgree')">Cancel</button><button class="btn pri" onclick="doAgree()">Yes, agree</button></div>
+</div></div>
+
+<!-- amendment dialog -->
+<div class="ov" id="dAmend"><div class="dlg">
+  <div class="dh"><div class="dic" style="background:#eff6ff;color:#2563eb"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+    <div><h3>Revise agreed OPCR</h3><p>Needs PMT review and top management approval</p></div></div>
+  <label>Which row?</label>
+  <select id="amRow"></select>
+  <label>Reason</label>
+  <textarea placeholder="Explain what should change and why"></textarea>
+  <div class="da"><button class="btn" onclick="closeD('dAmend')">Cancel</button><button class="btn pri" onclick="closeD('dAmend');toast('Revision request sent to the OME')">Send request</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="shade" id="shade" onclick="closeProof()"></div>
+<div class="drawer" id="drawer"></div>
+
+<script>
+const ROWS = [
+  {sec:"I. Strategic Priorities (40%)"},
+  {mfo:"G.10",pap:"Submission of SALN",mea:"Timely submission of reports",tg:"100%",w:"2%"},
+  {mfo:"G.11",pap:"Citizen's Charter compliance",mea:"Services with compliant Charter",tg:"100%",w:"3%"},
+  {mfo:"G.25",pap:"Faculty and staff development",mea:"Personnel who underwent training",tg:"40%",w:"4%"},
+  {sec:"II. Core Functions (40%)"},
+  {mfo:"OHRM.1",pap:"Talent acquisition",mea:"Positions filled in 60 days or less",tg:"90%",w:"2%"},
+  {mfo:"OHRM.3",pap:"Performance management",mea:"Timely submission of IPCR/OPCR",tg:"100%",w:"2%"},
+  {mfo:"OHRM.6",pap:"HR records",mea:"201 files complete and accurate",tg:"90%",w:"3%"},
+  {sec:"III. Support Functions (20%)"},
+  {mfo:"G.12",pap:"DRRM-ready campus",mea:"OHRM personnel joining the drill",tg:"100%",w:"4%"},
+];
+// working copy
+let S = {view:"form", status:"draft", editing:false, mode:null, sel:new Set(), rows:ROWS.map(r=>({...r, orig:{...r}, remove:false, reason:""})), rmIdx:null, cell:"A1", cellVal:""};
+
+const I = {
+  trash:'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  undo:'<svg class="i" viewBox="0 0 24 24" style="width:15px"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  send:'<svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  lock:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  eye:'<svg class="i" viewBox="0 0 24 24" style="width:15px"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  pen:'<svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+};
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const editable = () => S.status==="draft" && S.editing;
+
+function changes(){
+  const edits=[], rems=[], adds=[];
+  S.rows.forEach(r=>{ if(r.sec) return;
+    if(r.added){ adds.push(r.mfo||"new"); return; }
+    if(r.remove){ rems.push(r.orig.mfo); return; }
+    ["mfo","pap","tg"].forEach(k=>{ if(r[k]!==r.orig[k]) edits.push(`${r.orig.mfo} ${k==="tg"?"target":k.toUpperCase()}`); });
+  });
+  return {edits, rems, adds, n:edits.length+rems.length+adds.length};
+}
+
+function render(){
+  // header
+  const pill = document.getElementById("pill"), sub=document.getElementById("sub");
+  const st = {draft:["Draft","p-draft", S.editing ? "OHRM OPCR · 1st Half, CY 2027 · Revising: edit the white boxes, or use + and the bin below to add or delete a row." : "OHRM OPCR · 1st Half, CY 2027 · Read it over. Agree if it is right, or click Revise to make changes."],
+              sent:["Sent for revision","p-sent","OHRM OPCR · 1st Half, CY 2027 · Waiting for the OME to review your changes."],
+              agreed:["Agreed","p-agreed","OHRM OPCR · 1st Half, CY 2027 · Agreed and locked. It can no longer be edited."]}[S.status];
+  pill.textContent=st[0]; pill.className="pill "+st[1]; sub.textContent=st[2];
+  document.getElementById("tForm").classList.toggle("on",S.view==="form");
+  document.getElementById("tXl").classList.toggle("on",S.view==="excel");
+  document.getElementById("body").innerHTML = S.view==="form" ? formHTML() : excelHTML();
+  renderBar();
+}
+
+function formHTML(){
+  const on = editable();
+  const del = on && S.mode==="del", add = on && S.mode==="add";
+  const cb = del ? `<th style="width:44px"></th>` : "";
+  let h = `<table class="f"><thead><tr>${cb}<th style="width:118px">MFO</th><th style="width:290px">PAP</th><th>Measure</th><th style="width:170px">Target</th><th style="width:150px"></th></tr></thead><tbody>`;
+  S.rows.forEach((r,i)=>{
+    if(r.sec){ h+=`<tr class="sec"><td colspan="${del?6:5}">${r.sec}${add?`<button class="secadd" onclick="addAt(${i})"><svg class="i" viewBox="0 0 24 24" style="width:14px"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Add row here</button>`:""}</td></tr>`; return; }
+    const pre = del ? (r.remove||r.added ? "<td></td>" : `<td><input type="checkbox" ${S.sel.has(i)?"checked":""} onchange="toggleSel(${i},this)"></td>`) : "";
+    if(r.remove){
+      h+=`<tr class="rm">${pre}<td class="st">${esc(r.orig.mfo)}</td><td class="st">${esc(r.orig.pap)}</td><td class="st">${esc(r.mea)}</td>
+          <td><span class="tag">To be removed</span></td>
+          <td>${on?`<button class="btn sm" onclick="undoRemove(${i})">${I.undo}Undo</button>`:""}</td></tr>`;
+      return;
+    }
+    if(r.added){
+      const ai=(k)=>`<input value="${esc(r[k])}" ${on?"":"disabled"} oninput="S.rows[${i}]['${k}']=this.value;renderBar()">`;
+      h+=`<tr class="add">${pre}<td>${ai("mfo")}</td><td>${ai("pap")}</td><td>${ai("mea")}</td><td>${ai("tg")}</td>
+          <td style="white-space:nowrap"><span class="tag new">New</span> ${on?`<button class="btn sm" onclick="undoAdd(${i})" title="Undo">${I.undo}</button>`:""}</td></tr>`;
+      return;
+    }
+    const inp=(k)=>`<input value="${esc(r[k])}" ${on?"":"disabled"} class="${r[k]!==r.orig[k]?"ed":""}" oninput="edit(${i},'${k}',this)">`;
+    h+=`<tr class="${S.sel.has(i)?"picked":""}">${pre}<td>${inp("mfo")}</td><td>${inp("pap")}</td><td class="meas">${esc(r.mea)}</td><td>${inp("tg")}</td><td></td></tr>`;
+  });
+  return h+"</tbody></table>";
+}
+
+function excelHTML(){
+  const on = editable();
+  const cols=["A","B","C","D","E","F","G","H","I","J","K","L"];
+  const head=["MFO","PAP","Success Indicator (Measure)","Target","Actual Accomplishment","% Dist.","Q","E","T","A","Score","Remarks"];
+  let h=`<div class="xl-file">${I.pen}<b>OHRM OPCR 1st Half CY 2027.xlsx</b><span>· ${on?"Click a white cell to edit":"Locked"}</span></div>
+   <div class="xl-fx"><div class="ref" id="xRef">${S.cell}</div><div class="fx">fx</div><div class="val" id="xVal">${esc(S.cellVal)}</div></div>
+   <div class="xl-wrap"><table class="x"><thead><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
+   <tr class="hd"><td class="rn">1</td>${head.map(t=>`<td>${t}</td>`).join("")}</tr>`;
+  let rn=2;
+  S.rows.forEach((r,i)=>{
+    if(r.sec){ h+=`<tr class="sec"><td class="rn">${rn++}</td><td colspan="12">${r.sec}</td></tr>`; return; }
+    const n=rn++;
+    const c=(k,col)=>{ const ce = on && !r.remove; const ed=r[k]!==r.orig[k];
+      return `<td ${ce?'contenteditable="true"':''} class="${ed?"ed":""}" onfocus="pick('${col}${n}',this)" oninput="edit(${i},'${k}',this,true)">${esc(r.remove?r.orig[k]:r[k])}</td>`; };
+    h+=`<tr class="${r.remove?"rm":r.added?"add":""}"><td class="rn">${n}</td>${c("mfo","A")}${c("pap","B")}<td class="lock">${esc(r.mea)}</td>${c("tg","D")}
+        <td></td><td>${r.w}</td><td></td><td></td><td></td><td></td><td></td><td>${r.remove?"To be removed":r.added?"New row":""}</td></tr>`;
+  });
+  h+=`<tr class="tot"><td class="rn">${rn}</td><td colspan="5">TOTAL</td><td>20%</td><td colspan="6"></td></tr></tbody></table></div>`;
+  if(on) h+=`<div class="xl-file" style="border-top:1px solid var(--b);border-bottom:0">To add or delete a row, switch to Form.</div>`;
+  return h;
+}
+
+const ROWBTNS = () => S.view==="excel" ? "" : `<button class="binbtn plus ${S.mode==="add"?"act":""}" title="Add a row" onclick="setMode('add')"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+  <button class="binbtn ${S.mode==="del"?"act":""}" title="Delete a row" onclick="setMode('del')"><svg class="i" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+  <span style="width:1px;height:32px;background:var(--b);margin:0 6px"></span>`;
+function renderBar(){
+  const b=document.getElementById("bar"); b.className="bar";
+  const c=changes();
+  if(S.status==="draft" && !S.editing){
+    b.innerHTML=`<div class="txt"><div class="t1">Is this OPCR right for your office?</div><div class="t2">Agree to be rated, or click Revise to edit, add or delete rows.</div></div>
+      <button class="btn" onclick="startRevise()">${I.pen}Revise</button>
+      <button class="btn pri" onclick="openD('dAgree')">${I.check}Agree to be rated</button>`;
+  } else if(S.status==="draft"){
+    let t1="No changes yet", t2= S.view==="excel" ? "Click a white cell to edit it." : "Edit a white box, or use + to add a row and the bin to delete one.";
+    if(c.n){ const parts=[]; if(c.edits.length) parts.push(`${c.edits.length} edit${c.edits.length>1?"s":""} (${c.edits.join(", ")})`);
+      if(c.adds.length) parts.push(`${c.adds.length} new row${c.adds.length>1?"s":""} (${c.adds.join(", ")})`);
+      if(c.rems.length) parts.push(`${c.rems.length} row${c.rems.length>1?"s":""} to remove (${c.rems.join(", ")})`);
+      t1=`${c.n} change${c.n>1?"s":""}`; t2=parts.join(" · "); }
+    if(S.mode==="del"){
+      b.innerHTML=ROWBTNS()+`<div class="txt"><div class="t1">Check the rows to delete</div><div class="t2">${S.sel.size} selected</div></div>
+        <button class="btn" onclick="setMode(null)">Done</button>
+        <button class="btn red" ${S.sel.size?"":"disabled"} onclick="openDel()">${I.trash}Delete selected (${S.sel.size})</button>`; return;
+    }
+    if(S.mode==="add"){
+      b.innerHTML=ROWBTNS()+`<div class="txt"><div class="t1">Choose where to add</div><div class="t2">Click "Add row here" on section I, II or III.</div></div>
+        <button class="btn" onclick="setMode(null)">Done</button>`; return;
+    }
+    b.innerHTML=ROWBTNS()+`<div class="txt"><div class="t1">${t1}</div><div class="t2">${t2}</div></div>
+      <button class="btn" onclick="cancelRevise()">Cancel</button>
+      <button class="btn pri" ${c.n?"":"disabled"} onclick="submitRev()">${I.send}Submit for revision</button>`;
+  } else if(S.status==="sent"){
+    b.classList.add("blue");
+    b.innerHTML=`<span style="color:#1d4ed8">${I.clock}</span><div class="txt"><div class="t1">Sent for revision · Waiting for the OME</div><div class="t2">You will be notified when the OME sends back an updated draft. Editing is paused until then.</div></div>
+      <button class="demo" onclick="omeReturns()">Demo: OME sends back updated draft</button>`;
+  } else {
+    b.classList.add("green");
+    b.innerHTML=`<span style="color:#15803d">${I.lock}</span><div class="txt"><div class="t1">Agreed to be rated</div><div class="t2">Signed by Delyn M. Bucay · Locked for 1st Half, CY 2027 · All OHRM employees notified</div></div>
+      <button class="demo" onclick="demoReset()">Demo: start over from Draft</button>
+      <button class="btn" onclick="openAmend()">${I.pen}Revise</button>`;
+  }
+}
+
+// actions
+function edit(i,k,el,isCell){
+  const v = isCell ? el.textContent : el.value;
+  S.rows[i][k]=v; el.classList.toggle("ed", v!==S.rows[i].orig[k]);
+  if(isCell) document.getElementById("xVal").textContent=v;
+  renderBar();
+}
+function pick(ref,el){ S.cell=ref; S.cellVal=el.textContent; document.getElementById("xRef").textContent=ref; document.getElementById("xVal").textContent=el.textContent; }
+function closeMenu(){}
+function setMode(m){ S.mode = (S.mode===m ? null : m); S.sel.clear(); if(S.mode) S.view="form"; render(); }
+function toggleSel(i,el){ el.checked?S.sel.add(i):S.sel.delete(i); el.closest("tr").classList.toggle("picked",el.checked); renderBar(); }
+function addAt(secIdx){
+  let at=secIdx+1; while(at<S.rows.length && !S.rows[at].sec) at++;
+  const r={mfo:"",pap:"",mea:"",tg:"",w:"",added:true,remove:false}; r.orig={...r};
+  S.rows.splice(at,0,r); S.mode=null; render();
+  const ins=document.querySelectorAll("tr.add input"); const rowsAdd=[...document.querySelectorAll("table.f tbody tr")][at]; if(rowsAdd) rowsAdd.querySelector("input").focus();
+  toast("New row added · type its MFO, PAP, Measure and Target"); }
+function openDel(){
+  document.getElementById("rmList").innerHTML=[...S.sel].sort((a,b)=>a-b).map(i=>`${esc(S.rows[i].orig.mfo)} · ${esc(S.rows[i].orig.pap)}`).join("<br>");
+  openD("dRemove"); }
+function oldOpenDel(){ closeMenu();
+  const opts=S.rows.map((r,i)=>(!r.sec&&!r.remove&&!r.added)?`<option value="${i}">${esc(r.orig.mfo)} · ${esc(r.orig.pap)}</option>`:"").join("");
+  if(!opts){ toast("No rows left to delete"); return; }
+  document.getElementById("rmRow").innerHTML=opts; openD("dRemove"); }
+function openAdd(){ closeMenu();
+  document.getElementById("adSec").innerHTML=S.rows.map((r,i)=>r.sec?`<option value="${i}">${r.sec}</option>`:"").join("");
+  ["adMfo","adPap","adMea","adTg"].forEach(id=>document.getElementById(id).value=""); openD("dAdd"); }
+function confirmAdd(){
+  const g=id=>document.getElementById(id).value.trim();
+  if(!g("adPap")||!g("adMea")||!g("adTg")){ toast("Please fill in PAP, Measure and Target"); return; }
+  let at=+document.getElementById("adSec").value+1; while(at<S.rows.length && !S.rows[at].sec) at++;
+  const r={mfo:g("adMfo"),pap:g("adPap"),mea:g("adMea"),tg:g("adTg"),w:"",added:true,remove:false}; r.orig={...r};
+  S.rows.splice(at,0,r); closeD("dAdd"); render(); toast("New row added"); }
+function undoAdd(i){ S.rows.splice(i,1); render(); }
+function confirmRemove(){ const why=document.getElementById("rmReason").value; const n=S.sel.size;
+  S.sel.forEach(i=>{ const r=S.rows[i]; r.remove=true; r.reason=why; ["mfo","pap","tg"].forEach(k=>r[k]=r.orig[k]); });
+  S.sel.clear(); S.mode=null; closeD("dRemove"); render(); toast(`${n} row${n>1?"s":""} marked to remove`); }
+function undoRemove(i){ S.rows[i].remove=false; render(); }
+function undoAll(quiet){ S.rows=S.rows.filter(r=>!r.added); S.rows.forEach(r=>{ if(r.sec) return; r.remove=false; ["mfo","pap","tg"].forEach(k=>r[k]=r.orig[k]); }); if(quiet!==true){ render(); toast("All changes undone"); } }
+function startRevise(){ S.editing=true; render(); }
+function cancelRevise(){ S.mode=null; S.sel.clear(); undoAll(true); S.editing=false; render(); }
+function submitRev(){ S.mode=null; S.editing=false; S.status="sent"; render(); toast("Sent to the OME for revision"); }
+function omeReturns(){
+  // OME accepts: edits become the new original, removed rows disappear
+  S.rows = S.rows.filter(r=>r.sec || !r.remove).map(r=> r.sec?r:({...r, added:false, orig:{...r, orig:undefined}}));
+  S.status="draft"; S.editing=false; S.omeBack=true; render(); toast("The OME accepted your changes · Updated draft is ready");
+}
+function doAgree(){ closeD("dAgree"); S.status="agreed"; render(); toast("Agreed · All OHRM employees were notified that the OPCR is ready"); }
+function openAmend(){ document.getElementById("amRow").innerHTML=S.rows.filter(r=>!r.sec).map(r=>`<option>${esc(r.mfo)} · ${esc(r.pap)}</option>`).join(""); openD("dAmend"); }
+function setView(v){ S.view=v; if(v==="excel"){ S.mode=null; S.sel.clear(); } render(); }
+function openD(id){ document.getElementById(id).classList.add("on"); }
+function closeD(id){ document.getElementById(id).classList.remove("on"); }
+let tt; function toast(m){ clearTimeout(tt); const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),3200); }
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{ if(e.target===o) o.classList.remove("on"); }));
+
+// ================= CASCADE =================
+const EMP = ["Alfredo C. Vestas Jr.","J. Medio","M.R. Galla","J. Acera","J.M. Begil","I.J. Abellanosa","C. Patong","W. Sarito"];
+const C = {assign:{}, sent:false, open:null, editing:false, snap:null};
+const initials = n => { const w=n.replace(/\bJr\.?/,"").trim().split(/\s+/); return (w[0][0]+w[w.length-1][0]).toUpperCase(); };
+const PAGES_ = {dash:["navDash","pgDash"],opcr:["navOpcr","pgOpcr"],cascade:["navCas","pgCas"],emp:["navEmp","pgEmp"],status:["navSt","pgSt"],dl:["navDl","pgDl"],nt:["navNt","pgNt"]};
+function go(pg){
+  S.page=pg; closePop(); closeProof();
+  for(const [k,[nv,pgid]] of Object.entries(PAGES_)){ document.getElementById(nv).classList.toggle("on",k===pg); document.getElementById(pgid).style.display = k===pg?"":"none"; }
+  if(pg==="cascade") renderCas(); else if(pg==="emp"){ if(!E.keep){E.view=null;E.from=null;} E.keep=false; renderEmp(); } else if(pg==="status") renderSt();
+  else if(pg==="dash") renderDash(); else if(pg==="dl") renderDl(); else if(pg==="nt") renderNt(); else render();
+  updateBadge(); window.scrollTo(0,0);
+}
+function casRows(){ return S.rows.map((r,i)=>({r,i})).filter(x=>!x.r.sec ? !x.r.remove : true); }
+function renderCas(){
+  const el=document.getElementById("pgCas");
+  if(S.status!=="agreed"){
+    el.innerHTML=`<div class="top"><div><h1>Cascade</h1><div class="sub">Assign each OPCR row to the employees who will carry it.</div></div></div>
+      <div class="card"><div class="empty"><div style="width:56px;height:56px;border-radius:50%;background:var(--s100);display:grid;place-items:center;margin:auto;color:var(--s500)">${I.lock}</div>
+      <h3>Agree to your OPCR first</h3><div>You can cascade tasks once your OPCR is agreed and locked.</div>
+      <button class="btn pri" style="margin-top:18px" onclick="go('opcr')">Go to My OPCR</button></div></div>`;
+    return;
+  }
+  const rows=casRows(), items=rows.filter(x=>!x.r.sec), done=items.filter(x=>(C.assign[x.i]||[]).length).length;
+  let h=`<div class="top"><div><h1>Cascade <span class="pill ${C.editing?"p-draft":C.sent?"p-agreed":"p-draft"}">${C.editing?"Editing":C.sent?"Sent":"Not sent"}</span></h1>
+    <div class="sub">OHRM OPCR · 1st Half, CY 2027 · ${C.editing?"Editing: change who carries a row, then send the update.":C.sent?"Tasks are now in each employee's IPCR.":"Click a box under Assigned to, then pick who carries that row."}</div></div></div>
+    <div class="card"><table class="f"><thead><tr><th style="width:100px">MFO</th><th style="width:240px">PAP</th><th style="width:260px">Measure</th><th style="width:90px">Target</th><th>Assigned to</th></tr></thead><tbody>`;
+  rows.forEach(({r,i})=>{
+    if(r.sec){ h+=`<tr class="sec"><td colspan="5">${r.sec}</td></tr>`; return; }
+    const a=C.assign[i]||[];
+    const chips = a.includes("ALL") ? `<span class="chip all">All OHRM employees</span>` : a.map(n=>`<span class="chip">${esc(n)}</span>`).join("");
+    h+=`<tr><td><div class="lockcell">${esc(r.mfo)}</div></td><td><div class="lockcell">${esc(r.pap)}</div></td><td class="meas">${esc(r.mea)}</td><td><div class="lockcell">${esc(r.tg)}</div></td>
+      <td><div class="assign ${a.length?"done":"ph"} ${C.sent&&!C.editing?"ro":""}" ${C.sent&&!C.editing?"":`onclick="event.stopPropagation();openPop(${i},this)"`}>${a.length?chips:"Click to assign"}</div></td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  if(C.editing){
+    const changed = JSON.stringify(C.assign)!==C.snap;
+    h+=`<div class="bar"><div class="txt"><div class="t1">${done} of ${items.length} rows assigned${changed?" · changes not sent yet":""}</div><div class="t2">${done<items.length?"Every row needs at least one person before you can send.":"Employees whose tasks change will be notified."}</div></div>
+      <button class="btn" onclick="cancelCasEdit()">Cancel</button>
+      <button class="btn pri" ${done<items.length||!changed?"disabled":""} onclick="sendCasUpdate()">${I.send}Send update</button></div>`;
+  } else if(C.sent){
+    const counts=EMP.map(n=>[n,items.filter(x=>{const a=C.assign[x.i]||[];return a.includes("ALL")||a.includes(n);}).length]);
+    h+=`<div class="bar green"><span style="color:#15803d">${I.check}</span><div class="txt"><div class="t1">Cascaded to ${EMP.length} employees</div><div class="t2">${counts.map(([n,c])=>`${n} (${c})`).join(" · ")}</div></div>
+      <button class="btn" onclick="editCas()">${I.pen}Edit</button></div>`;
+  } else {
+    h+=`<div class="bar"><div class="txt"><div class="t1">${done} of ${items.length} rows assigned</div><div class="t2">${done<items.length?"Every row needs at least one person before you can send.":"All rows are assigned. Send to put the tasks in each employee's IPCR."}</div></div>
+      <button class="btn pri" ${done<items.length?"disabled":""} onclick="sendCas()">${I.send}Send to employees</button></div>`;
+  }
+  el.innerHTML=h;
+}
+function openPop(i,anchor){
+  C.open=i; const p=document.getElementById("pop"), rc=anchor.getBoundingClientRect();
+  p.style.left=(rc.left+window.scrollX)+"px"; p.style.top=(rc.bottom+window.scrollY+6)+"px";
+  if(rc.bottom+340>window.innerHeight) p.style.top=(rc.top+window.scrollY-6-340)+"px";
+  document.getElementById("popQ").value=""; p.classList.add("on"); drawPop(); document.getElementById("popQ").focus();
+}
+function drawPop(){
+  const q=document.getElementById("popQ").value.toLowerCase(), a=C.assign[C.open]||[], all=a.includes("ALL");
+  let h="";
+  if(!q || "all ohrm employees".includes(q)) h+=`<label><input type="checkbox" ${all?"checked":""} onchange="pickAll(this.checked)"><div class="av2" style="background:#dcfce7;color:#15803d">ALL</div><b style="font-weight:600">All OHRM employees</b></label><div class="sep"></div>`;
+  const list=EMP.filter(n=>n.toLowerCase().includes(q));
+  h+=list.map(n=>`<label style="${all?"opacity:.5":""}"><input type="checkbox" ${all||a.includes(n)?"checked":""} ${all?"disabled":""} onchange="pickOne('${n.replace(/'/g,"\\'")}',this.checked)"><div class="av2">${initials(n)}</div>${esc(n)}</label>`).join("");
+  if(!list.length && h.indexOf("ALL")<0) h=`<div style="padding:14px;font-size:13px;color:var(--s500)">No employee found</div>`;
+  document.getElementById("popL").innerHTML=h;
+  document.getElementById("popN").textContent = all ? "All employees" : `${a.length} selected`;
+}
+function pickAll(on){ C.assign[C.open] = on?["ALL"]:[]; drawPop(); renderCasKeep(); }
+function pickOne(n,on){ let a=(C.assign[C.open]||[]).filter(x=>x!=="ALL"); a = on ? [...a,n] : a.filter(x=>x!==n); C.assign[C.open]=a; drawPop(); renderCasKeep(); }
+function renderCasKeep(){ renderCas(); }
+function closePop(){ document.getElementById("pop").classList.remove("on"); C.open=null; }
+document.addEventListener("click",()=>{ if(C.open!==null) closePop(); const m=document.getElementById("opDlMenu"); if(m) m.classList.remove("on"); });
+function editCas(){ C.editing=true; C.snap=JSON.stringify(C.assign); renderCas(); }
+function cancelCasEdit(){ C.assign=JSON.parse(C.snap); C.editing=false; closePop(); renderCas(); }
+function sendCasUpdate(){
+  const old=JSON.parse(C.snap), has=(a,n)=>(a||[]).includes("ALL")||(a||[]).includes(n);
+  const hit=EMP.filter(n=>casRows().some(x=>!x.r.sec && has(old[x.i],n)!==has(C.assign[x.i],n)));
+  C.editing=false; closePop(); renderCas(); toast(`Update sent · ${hit.length} employee${hit.length===1?"":"s"} notified of changed tasks`); }
+function sendCas(){ C.sent=true; renderCas(); toast(`Sent · ${EMP.length} employees can now see their tasks in My IPCR`); }
+
+// ================= EMPLOYEES =================
+const E = {q:"", view:null, mode:"form"};
+function tasksOf(n){ return casRows().filter(x=>!x.r.sec && ((C.assign[x.i]||[]).includes("ALL") || (C.assign[x.i]||[]).includes(n))); }
+function renderEmp(){
+  const el=document.getElementById("pgEmp");
+  if(E.view!==null) return renderIPCR(el, E.view);
+  const list=EMP.map((n,k)=>({n,k})).filter(x=>x.n.toLowerCase().includes(E.q.toLowerCase()));
+  let h=`<div class="top"><div><h1>Employees</h1><div class="sub">Office of Human Resource Management · ${EMP.length} employees · 1st Half, CY 2027</div></div></div>
+   <div class="emp-top"><div class="searchbox"><svg class="i" viewBox="0 0 24 24" style="width:16px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="empQ" placeholder="Search employee name" value="${esc(E.q)}" oninput="E.q=this.value;renderEmp();document.getElementById('empQ').focus();document.getElementById('empQ').setSelectionRange(99,99)"></div></div>
+   <div class="card" style="margin-top:14px"><table class="e"><thead><tr><th>Employee</th><th>IPCR code</th><th>Tasks</th><th>IPCR status</th><th style="width:110px"></th></tr></thead><tbody>`;
+  list.forEach(({n,k})=>{
+    const t=C.sent?tasksOf(n).length:0;
+    h+=`<tr><td><div class="who"><div class="av3">${initials(n)}</div>${esc(n)}</div></td>
+      <td style="color:var(--s500)">${C.sent?ipcrCode(k):"—"}</td>
+      <td>${C.sent?t:"—"}</td>
+      <td>${C.sent?stPill(n):`<span class="st st-none">Not cascaded yet</span>`}</td>
+      <td><button class="btn sm" ${C.sent?"":"disabled"} onclick="E.from=null;E.view=${k};E.mode='form';renderEmp()">${I.eye}View</button></td></tr>`;
+  });
+  if(!list.length) h+=`<tr><td colspan="5" style="text-align:center;color:var(--s500);padding:30px">No employee found</td></tr>`;
+  h+=`</tbody></table></div>`;
+  if(!C.sent) h+=`<div class="bar"><div class="txt"><div class="t1">No IPCRs yet</div><div class="t2">Employees get their IPCR once you send tasks from Cascade.</div></div><button class="btn pri" onclick="go('cascade')">Go to Cascade</button></div>`;
+  el.innerHTML=h;
+}
+const ST = {"Alfredo C. Vestas Jr.":"agreed","J. Medio":"agreed","M.R. Galla":"rev","J. Acera":"rev","J.M. Begil":"agreed","I.J. Abellanosa":"agreed","C. Patong":"agreed"};
+const stOf = n => ST[n]||"rec";
+const stPill = n => ({rec:'<span class="st st-rec">Received</span>',agreed:'<span class="st st-ok">Agreed</span>',rev:'<span class="st st-rev">Revision requested</span>'})[stOf(n)];
+const REV = {
+  "M.R. Galla":[
+    {type:"edit",mfo:"OHRM.6",field:"tg",to:"80%",note:"Only two of us handle the 201 files this half."},
+    {type:"del",mfo:"G.12",note:"I am on leave during the scheduled drill."},
+    {type:"add",sec:2,row:{mfo:"G.32",pap:"Gender audit orientation",mea:"Personnel oriented on GAD",tg:"100%"},note:"I facilitate the GAD orientations."}],
+  "J. Acera":[
+    {type:"edit",mfo:"G.25",field:"pap",to:"Staff training on HRIS",note:""}]
+};
+function ipcrItems(n){
+  const mine=new Set(tasksOf(n).map(x=>x.i)), rev = stOf(n)==="rev" ? (REV[n]||[]) : [];
+  const out=[]; let secNo=-1, buf=[], head=null;
+  const flush=()=>{ const adds=rev.filter(c=>c.type==="add"&&c.sec===secNo); if(head&&(buf.length||adds.length)){ out.push(head,...buf); adds.forEach(c=>out.push({kind:"row",r:{...c.row},ch:c})); } };
+  casRows().forEach(({r,i})=>{
+    if(r.sec){ flush(); secNo++; head={kind:"sec",r}; buf=[]; return; }
+    if(!mine.has(i)) return;
+    const ch=rev.find(c=>c.mfo===r.mfo && c.type!=="add");
+    buf.push({kind:"row",r,ch});
+  });
+  flush(); return out;
+}
+const ipcrCode = k => `MSUN-OHRM-IPCR-T-${String(k+1).padStart(3,"0")}-2027-REV00`;
+function renderIPCR(el,k){
+  const n=EMP[k], st=stOf(n), items=ipcrItems(n), isRev=st==="rev", nrows=items.filter(x=>x.kind==="row"&&!(x.ch&&x.ch.type==="add")).length;
+  const chs=items.filter(x=>x.ch).length;
+  const pill={rec:'<span class="pill p-sent">Received</span>',agreed:'<span class="pill p-agreed">Agreed</span>',rev:'<span class="pill p-rev">Revision requested</span>'}[st];
+  const sub={rec:"View only. The employee has not agreed yet.",agreed:"View only. The employee agreed to be rated on these tasks.",rev:`${esc(n)} asked for ${chs} change${chs>1?"s":""}. Review them below.`}[st];
+  let h=`<button class="back" onclick="backIPCR()"><svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="m15 18-6-6 6-6"/></svg>${FROM_LBL[E.from]||'Employees'}</button>
+   <div class="top"><div><h1>${esc(n)} ${pill}</h1><div class="sub">IPCR · 1st Half, CY 2027 · ${sub}</div></div>
+   <div class="toggle"><button class="${E.mode!=="excel"?"on":""}" onclick="E.mode='form';renderEmp()"><svg class="i" viewBox="0 0 24 24" style="width:16px"><rect x="3" y="7" width="18" height="10" rx="2"/></svg>Form</button>
+   <button class="${E.mode==="excel"?"on":""}" onclick="E.mode='excel';renderEmp()"><svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>Excel</button></div></div>
+   <div class="card">`;
+  const legend = isRev ? `<div class="legend"><b style="color:var(--ink)">Employee's changes:</b><span><i style="background:#fef9c3;border:1px solid #facc15"></i>Edited</span><span><i style="background:#fee2e2;border:1px solid #fca5a5"></i>Deleted</span><span><i style="background:#dcfce7;border:1px solid #86efac"></i>Added</span></div>` : "";
+  const cellv=(x,f)=>{ const c=x.ch; if(c&&c.type==="edit"&&c.field===f) return `<span class="old">${esc(x.r[f])}</span><span class="new">${esc(c.to)}</span>`; return esc(x.r[f]); };
+  const xcell=(x,f)=>{ const c=x.ch; if(c&&c.type==="edit"&&c.field===f) return `<td class="chg">${esc(c.to)} <span style="color:#94a3b8;text-decoration:line-through">${esc(x.r[f])}</span></td>`; return `<td>${esc(x.r[f])}</td>`; };
+  const note=c=>c.note?`<div class="cnote">"${esc(c.note)}"</div>`:`<div class="cnote none">No note</div>`;
+  const tagOf=c=>`<span class="ctag ${c.type}">${{edit:"Edited",del:"Deleted",add:"Added"}[c.type]}</span>`;
+  if(E.mode==="excel"){
+    const head=["MFO","PAP","Success Indicator (Measure)","Target","Actual Accomplishment","% Dist.","Q","E","T","A","Score", isRev?"Employee's note":"Proof"];
+    h+=`<div class="xl-file">${I.pen}<b>${ipcrCode(k)}.xlsx</b><span>· View only</span></div>${legend}
+     <div class="xl-wrap"><table class="x"><thead><tr><th></th>${"ABCDEFGHIJKL".split("").map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
+     <tr class="hd"><td class="rn">1</td>${head.map(t=>`<td>${t}</td>`).join("")}</tr>`;
+    let rn=2;
+    items.forEach(x=>{
+      if(x.kind==="sec"){ h+=`<tr class="sec"><td class="rn">${rn++}</td><td colspan="12">${x.r.sec}</td></tr>`; return; }
+      const c=x.ch, cls=c?(c.type==="del"?"ch-del":c.type==="add"?"ch-add":""):"";
+      h+=`<tr class="${cls}"><td class="rn">${rn++}</td>${xcell(x,"mfo")}${xcell(x,"pap")}${xcell(x,"mea")}${xcell(x,"tg")}<td>${isRev?"":esc(accOf(n,x.r).acc)}</td><td></td><td></td><td></td><td></td><td></td><td></td>
+        <td style="white-space:normal;min-width:320px;text-decoration:none">${c?`<b>${{edit:"Edited",del:"Deleted",add:"Added"}[c.type]}</b>${c.note?": "+esc(c.note):""}`:(isRev?"":accOf(n,x.r).files.map(f=>`<a style="color:var(--blue);cursor:pointer;margin-right:8px" onclick="openProof('${esc(n)}','${x.r.mfo}','${f[1]}')">${f[1]}</a>`).join(""))}</td></tr>`;
+    });
+    h+=`<tr class="tot"><td class="rn">${rn}</td><td colspan="10">Final Average Rating</td><td></td><td></td></tr></tbody></table></div>`;
+  } else {
+    h+=`<div class="ipcr-meta"><div>IPCR code<b>${ipcrCode(k)}</b></div><div>Unit<b>Office of Human Resource Management</b></div><div>Immediate supervisor<b>Delyn M. Bucay</b></div><div>Tasks<b>${nrows} rows</b></div></div>${legend}
+     <table class="v"><thead><tr><th>MFO</th><th>PAP</th><th>Measure</th><th>Target</th>${isRev?`<th style="width:300px">Change requested</th>`:`<th>Accomplishment</th><th style="width:300px">Proof</th><th>Q</th><th>E</th><th>T</th><th>A</th><th>Score</th>`}</tr></thead><tbody>`;
+    items.forEach(x=>{
+      if(x.kind==="sec"){ h+=`<tr class="sec"><td colspan="${isRev?5:11}">${x.r.sec}</td></tr>`; return; }
+      const c=x.ch, cls=c?"ch-"+c.type:"";
+      h+=`<tr class="${cls}"><td class="s">${cellv(x,"mfo")}</td><td class="s">${cellv(x,"pap")}</td><td class="s">${cellv(x,"mea")}</td><td class="s">${cellv(x,"tg")}</td>`+
+        (isRev ? `<td>${c?tagOf(c)+note(c):""}</td>` : accCells(n,x.r)+'<td class="blank">—</td>'.repeat(5))+`</tr>`;
+    });
+    if(!isRev) h+=`<tr class="tot"><td colspan="10">Final Average Rating</td><td class="blank">—</td></tr>`;
+    h+=`</tbody></table>`;
+  }
+  h+=`</div>`;
+  if(st==="rev") h+=`<div class="bar" style="border-color:#fed7aa;background:#fff7ed"><span style="color:#c2410c">${I.pen}</span><div class="txt"><div class="t1" style="color:#c2410c">${esc(n)} requested a revision</div><div class="t2">${chs} change${chs>1?"s":""}. Accept to send the updated IPCR back for them to agree, or decline to keep it as is.</div></div>
+      <button class="btn" onclick="decideRev(${k},false)">Decline</button><button class="btn pri" onclick="decideRev(${k},true)">${I.check}Accept changes</button></div>`;
+  else if(st==="agreed") h+=`<div class="bar green"><span style="color:#15803d">${I.check}</span><div class="txt"><div class="t1">Agreed by ${esc(n)}</div><div class="t2">Tasks are locked for the 1st Half. Click a file under Proof to check it. Ratings come at final submission.</div></div></div>`;
+  else h+=`<div class="bar"><span style="color:var(--s500)">${I.clock}</span><div class="txt"><div class="t1">Waiting for ${esc(n)}</div><div class="t2">The employee can agree to these tasks or request a revision.</div></div></div>`;
+  el.innerHTML=h;
+}
+function decideRev(k,ok){
+  const n=EMP[k];
+  if(ok){ // apply: becomes this employee's own copy; for the demo we just clear the request
+    ST[n]="rec"; toast(`Changes accepted · Updated IPCR sent back to ${n} to agree`);
+  } else { ST[n]="rec"; toast(`Revision declined · ${n} was notified`); }
+  delete REV[n]; renderEmp();
+}
+
+// ================= STATUS =================
+const SO = {open:null};
+const DEMO_PROG = { // per employee: task status by order -> d=done, p=in progress, n=not started
+  "Alfredo C. Vestas Jr.":"ddpdpnd","J. Medio":"dddddpd","J.M. Begil":"dpnpnnd","I.J. Abellanosa":"ddddddd","C. Patong":"pnnnnnn" };
+const LAST = {"Alfredo C. Vestas Jr.":"Today, 6:40 AM","J. Medio":"Yesterday","J.M. Begil":"Dec 10","I.J. Abellanosa":"Dec 12","C. Patong":"Dec 2"};
+function progOf(n){
+  const t=tasksOf(n), code=DEMO_PROG[n]||"";
+  return t.map((x,j)=>({r:x.r, s: stOf(n)!=="agreed" ? "n" : (code[j%Math.max(code.length,1)]||"n")}));
+}
+const FROM_LBL={status:"Status",nt:"Notifications",dash:"Dashboard"};
+function backIPCR(){ const f=E.from; E.from=null; E.view=null; if(f) go(f); else renderEmp(); }
+function openFrom(k,from){ E.keep=true; E.view=k; E.from=from; E.mode='form'; go('emp'); }
+function openIPCR(k){ openFrom(k,'status'); }
+function renderSt(){
+  const el=document.getElementById("pgSt");
+  if(!C.sent){ el.innerHTML=`<div class="top"><div><h1>Status</h1><div class="sub">Progress of each employee's tasks.</div></div></div>
+     <div class="card"><div class="empty"><div style="width:56px;height:56px;border-radius:50%;background:var(--s100);display:grid;place-items:center;margin:auto;color:var(--s500)">${I.clock}</div>
+     <h3>No tasks yet</h3><div>Progress shows here once you send tasks from Cascade.</div><button class="btn pri" style="margin-top:18px" onclick="go('cascade')">Go to Cascade</button></div></div>`; return; }
+  let tot=0, dn=0;
+  const rows=EMP.map((n,k)=>{ const p=progOf(n), d=p.filter(x=>x.s==="d").length; tot+=p.length; dn+=d; return {n,k,p,d}; });
+  const pct=Math.round(dn/tot*100);
+  let h=`<div class="top"><div><h1>Status</h1><div class="sub">OHRM · 1st Half, CY 2027 · Progress of the tasks each employee is doing now.</div></div></div>
+   <div class="ovr"><b style="white-space:nowrap">Office progress</b><div class="pbar"><i style="width:${pct}%"></i></div><b>${pct}%</b><span style="color:var(--s500);font-size:13px;white-space:nowrap">${dn} of ${tot} tasks done</span></div>
+   <div class="card" style="margin-top:14px"><table class="e"><thead><tr><th>Employee</th><th>Progress</th><th>Tasks done</th><th>Status</th><th>Last update</th><th style="width:110px"></th></tr></thead><tbody>`;
+  rows.forEach(({n,k,p,d})=>{
+    const ag=stOf(n)==="agreed", pc=Math.round(d/p.length*100), full=d===p.length;
+    const lbl = !ag ? `<span class="st st-none">IPCR not agreed yet</span>` : full ? `<span class="st st-ok">All done</span>` : d||p.some(x=>x.s==="p") ? `<span class="st st-rec">In progress</span>` : `<span class="st st-none">Not started</span>`;
+    const open=SO.open===k;
+    h+=`<tr class="prow ${open?"open":""}" onclick="SO.open=SO.open===${k}?null:${k};renderSt()">
+      <td><div class="who"><svg class="i chev" viewBox="0 0 24 24" style="width:16px"><path d="m9 18 6-6-6-6"/></svg><div class="av3">${initials(n)}</div>${esc(n)}</div></td>
+      <td><div class="pbar ${full?"done":""}"><i style="width:${ag?pc:0}%"></i></div></td>
+      <td>${ag?`${d} of ${p.length}`:"—"}</td><td>${lbl}</td><td style="color:var(--s500)">${ag?(LAST[n]||"—"):"—"}</td>
+      <td><button class="btn sm" onclick="event.stopPropagation();openIPCR(${k})">${I.eye}View</button></td></tr>`;
+    if(open){
+      h+=`<tr class="sub-t"><td colspan="6"><div class="tasks">`+p.map(x=>`<div class="task"><b>${esc(x.r.mfo)}</b><span>${esc(x.r.pap)}<span style="color:var(--s500)"> · ${esc(x.r.mea)}</span></span><span style="color:var(--s500)">Target ${esc(x.r.tg)}</span>
+        <span class="ts ${{d:"ts-done",p:"ts-prog",n:"ts-not"}[x.s]}">${{d:"Done",p:"In progress",n:"Not started"}[x.s]}</span></div>`).join("")+
+        (ag?"":`<div style="font-size:13px;color:var(--s500);padding:4px 2px">Work starts after ${esc(n)} agrees to the IPCR.</div>`)+
+        `</div></td></tr>`;
+    }
+  });
+  h+=`</tbody></table></div>`;
+  el.innerHTML=h;
+}
+
+// ================= PROOF =================
+const PROOF = {"G.10":[["pdf","SALN_receipt.pdf"]],"G.11":[["pdf","Charter_2027.pdf"],["img","posted_charter.jpg"]],"G.25":[["pdf","Training_list.pdf"],["img","seminar_photo.jpg"]],
+  "OHRM.1":[["pdf","Hiring_report.pdf"]],"OHRM.3":[["pdf","Transmittal.pdf"]],"OHRM.6":[["xls","201_checklist.xlsx"]],"G.12":[["img","drill_photo.jpg"],["pdf","Attendance.pdf"]]};
+const FDATE = {"Alfredo C. Vestas Jr.":"Dec 14, 2026","J. Medio":"Dec 13, 2026","J.M. Begil":"Dec 10, 2026","I.J. Abellanosa":"Dec 12, 2026","C. Patong":"Dec 2, 2026"};
+const VESTAS={"G.10":["100%",[["pdf","SALN_receipt.pdf"]]],"G.11":["100%",[["pdf","Charter_2027.pdf"],["img","posted_charter.jpg"]]],"G.25":["30%",[["pdf","Training_list.pdf"]]],
+  "OHRM.1":["90%",[["pdf","Hiring_report.pdf"]]],"OHRM.3":["2 of 4 reports",[]],"OHRM.6":["",[]],"G.12":["100%",[["img","drill_photo.jpg"],["pdf","Attendance.pdf"]]]};
+function accOf(n,r){
+  const p=progOf(n).find(x=>x.r.mfo===r.mfo), st=p?p.s:"n", f=PROOF[r.mfo]||[];
+  if(n==="Alfredo C. Vestas Jr." && VESTAS[r.mfo]) return {acc:VESTAS[r.mfo][0], files:VESTAS[r.mfo][1], st};
+  if(st==="d") return {acc: r.mfo==="G.25" ? "45%" : r.tg, files:f, st};
+  if(st==="p") return {acc:"In progress", files:f.slice(0,1), st};
+  return {acc:"", files:[], st};
+}
+const fic = k => k==="img" ? '<svg class="i" viewBox="0 0 24 24" style="width:14px;color:#2563eb"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3-9 9"/></svg>'
+  : `<svg class="i" viewBox="0 0 24 24" style="width:14px;color:${k==="xls"?"#16a34a":"#dc2626"}"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`;
+function accCells(n,r){
+  const a=accOf(n,r);
+  const acc = a.st==="d" ? `<b>${esc(a.acc)}</b>` : a.st==="p" ? (a.acc&&a.acc!=="In progress"?`<b>${esc(a.acc)}</b> <span class="muted" style="font-size:11px">so far</span>`:`<span class="ts ts-prog">In progress</span>`) : `<span class="blank" style="display:block;text-align:left">—</span>`;
+  const pf = a.files.length ? a.files.map(f=>`<span class="fchip" onclick="openProof('${esc(n)}','${r.mfo}','${f[1]}')">${fic(f[0])}${f[1]}</span>`).join("") : `<span class="muted">No proof yet</span>`;
+  return `<td>${acc}</td><td>${pf}</td>`;
+}
+function allFiles(n){ const out=[]; tasksOf(n).forEach(x=>accOf(n,x.r).files.forEach(f=>out.push({mfo:x.r.mfo,pap:x.r.pap,k:f[0],name:f[1]}))); return out; }
+const PF={n:null,i:0};
+function openProof(n,mfo,name){ PF.n=n; const L=allFiles(n); PF.i=Math.max(0,L.findIndex(f=>f.mfo===mfo&&f.name===name)); drawProof(); document.getElementById("shade").classList.add("on"); document.getElementById("drawer").classList.add("on"); }
+function closeProof(){ const d=document.getElementById("drawer"); if(!d) return; d.classList.remove("on"); document.getElementById("shade").classList.remove("on"); }
+function stepProof(d){ const L=allFiles(PF.n); PF.i=(PF.i+d+L.length)%L.length; drawProof(); }
+function drawProof(){
+  const L=allFiles(PF.n), f=L[PF.i];
+  let page;
+  if(f.k==="img") page=`<div class="pg" style="display:grid;place-items:center;background:linear-gradient(135deg,#dbeafe,#e0e7ff)"><div style="text-align:center;color:#3730a3">${fic("img").replace('width:14px','width:56px;height:56px')}<div style="margin-top:10px;font-weight:600">Photo preview</div></div></div>`;
+  else page=`<div class="pg"><div style="height:12px;width:60%;background:#e2e8f0;border-radius:4px"></div><div class="ln" style="width:40%"></div>${Array.from({length:16},(_,i)=>`<div style="display:flex;gap:10px;margin-top:${i?10:20}px"><div class="ln" style="width:24px;margin:0;background:#e2e8f0"></div><div class="ln" style="flex:1;margin:0"></div><div class="ln" style="width:70px;margin:0"></div></div>`).join("")}</div>`;
+  document.getElementById("drawer").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="muted">${esc(f.mfo)} · ${esc(f.pap)}</div><h3 style="font-size:18px;margin-top:4px">${esc(f.name)}</h3>
+    <div class="muted" style="margin-top:4px">Uploaded by ${esc(PF.n)} · ${FDATE[PF.n]||"Dec 2026"} · File ${PF.i+1} of ${L.length}</div></div>
+    <button class="ib" style="color:var(--s500);border:0" onclick="closeProof()"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="doc">${page}</div>
+    <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" onclick="toast('Downloading ${esc(f.name)} (demo)')"><svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download</button><span style="flex:1"></span>
+    <button class="btn" onclick="stepProof(-1)">‹ Previous</button><button class="btn" onclick="stepProof(1)">Next ›</button></div>`;
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeProof(); });
+
+// ================= DEADLINES =================
+const TODAY = new Date("2026-12-14T00:00");
+const daysTo = d => Math.round((new Date(d+"T00:00")-TODAY)/864e5);
+const fmtD = d => new Date(d+"T00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+function dlData(){
+  const agreedN=EMP.filter(n=>stOf(n)==="agreed").length, revN=EMP.filter(n=>stOf(n)==="rev").length;
+  let tot=0,dn=0; if(C.sent) EMP.forEach(n=>{const p=progOf(n); tot+=p.length; dn+=p.filter(x=>x.s==="d").length;});
+  return [
+    {g:"OPCR",lab:"Agree on targets",help:"Dean agrees and the Chancellor approves",date:"2026-12-15",done:S.status==="agreed",
+     note:S.status==="agreed"?"Your OPCR was agreed on Dec 14, 2026":S.status==="sent"?"Your OPCR is with the OME for revision":"Your OPCR is still a draft"},
+    {g:"OPCR",lab:"Final submission",help:"Accomplishments sent to the PMT for checking",date:"2027-07-15",done:false,
+     note:C.sent?`Office progress ${Math.round(dn/tot*100)}% · ${dn} of ${tot} tasks done`:"Starts after you cascade tasks"},
+    {g:"IPCR",lab:"Agree on targets",help:"Employee and Dean / Head agree",date:"2027-01-10",done:C.sent&&agreedN===EMP.length,
+     note:C.sent?`${agreedN} of ${EMP.length} agreed${revN?` · <b style="color:#c2410c">${revN} revision request${revN>1?"s":""}</b>`:""}${EMP.length-agreedN-revN?` · ${EMP.length-agreedN-revN} waiting`:""}`:"Tasks not cascaded yet"},
+    {g:"IPCR",lab:"Final submission",help:"Self-rated, then rated by the Dean / Head",date:"2027-07-31",done:false,note:`0 of ${EMP.length} submitted`}];
+}
+function dlPill(x){ if(x.done) return '<span class="st st-ok">Done</span>'; const d=daysTo(x.date);
+  if(d<0) return `<span class="st" style="background:#fee2e2;color:#b91c1c">${-d} days late</span>`;
+  return `<span class="st ${d<=30?"st-rev":"st-none"}">${d===0?"Due today":d===1?"Due tomorrow":d+" days left"}</span>`; }
+function renderDl(){
+  const L=dlData(), cal='<svg class="i" viewBox="0 0 24 24" style="width:16px;color:#64748b"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>';
+  const card=(g,desc)=>`<div class="card" style="margin-top:0"><div style="padding:18px 20px;border-bottom:1px solid var(--b)"><div style="font-size:16px;font-weight:600">${g} deadlines</div><div class="muted" style="font-size:12px;margin-top:3px">${desc}</div></div>`+
+    L.filter(x=>x.g===g).map(x=>`<div class="dl-row"><div style="flex:1"><div style="font-size:14px;font-weight:600">${x.lab}</div><div class="muted" style="font-size:12px;margin-top:3px">${x.help}</div><div style="font-size:12px;margin-top:8px;color:#334155">${x.note}</div></div>
+      <div style="text-align:right"><div class="dl-date">${cal}${fmtD(x.date)}</div><div style="margin-top:8px">${dlPill(x)}</div></div></div>`).join("")+`</div>`;
+  document.getElementById("pgDl").innerHTML=`<div class="top"><div><h1>Deadlines</h1><div class="sub">Set by the OHRM for each rating period. You get a reminder 3 days before each one.</div></div></div>
+   <div style="display:flex;align-items:center;gap:14px;margin-top:22px"><div style="background:#fff;border:1px solid var(--b);border-radius:8px;padding:11px 16px;font-size:14px"><span class="muted" style="font-size:14px">Rating period:</span> <b style="font-weight:600">1st Half, CY 2027</b></div>
+   <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--s600)">${I.lock.replace('class="i"','class="i" style="width:16px"')}Forms lock after each deadline</div></div>
+   <div class="c2">${card("OPCR","For your office's OPCR")}${card("IPCR","For your employees' IPCRs")}</div>`;
+}
+
+// ================= NOTIFICATIONS =================
+const NT = {read:new Set(), tab:"all"};
+const NI = {rev:["#ffedd5","#c2410c",I.pen],ok:["#dcfce7","#15803d",I.check],time:["#fef3c7","#92400e",I.clock],ome:["#dbeafe","#1d4ed8",'<svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>']};
+function notes(){
+  const L=[];
+  if(C.sent){
+    EMP.forEach((n,k)=>{ if(stOf(n)==="rev"&&REV[n]) L.push({id:"rev-"+n,t:"rev",txt:`<b>${esc(n)}</b> requested a revision of their IPCR · ${REV[n].length} change${REV[n].length>1?"s":""}`,when:k===2?"10 min ago":"1 hour ago",btn:"Review",go:()=>openFrom(k,"nt")}); });
+    EMP.forEach((n,k)=>{ if(stOf(n)==="agreed"){ const p=progOf(n); if(p.length&&p.every(x=>x.s==="d")) L.push({id:"done-"+n,t:"ok",txt:`<b>${esc(n)}</b> finished all ${p.length} tasks`,when:"Today, 6:10 AM",btn:"View",go:()=>openFrom(k,"nt")}); }});
+    const pend=EMP.filter(n=>stOf(n)!=="agreed").length;
+    if(pend) L.push({id:"rem-ipcr",t:"time",txt:`Reminder: IPCR agree on targets is due <b>Jan 10, 2027</b> · ${pend} still pending`,when:"Today, 6:00 AM",btn:"Open",go:()=>go("dl")});
+    EMP.forEach((n,k)=>{ if(stOf(n)==="agreed") L.push({id:"ag-"+n,t:"ok",txt:`<b>${esc(n)}</b> agreed to their IPCR`,when:"Yesterday",btn:"",go:()=>openFrom(k,"nt"),old:true}); });
+  }
+  if(S.status!=="agreed") L.push({id:"rem-opcr",t:"time",txt:`Reminder: OPCR agree on targets is due <b>tomorrow, Dec 15, 2026</b>`,when:"Today, 6:00 AM",btn:"Open",go:()=>go("opcr")});
+  if(S.omeBack) L.unshift({id:"ome",t:"ome",txt:"The OME accepted your OPCR changes · Updated draft is ready",when:"Just now",btn:"Open",go:()=>go("opcr")});
+  L.push({id:"ome-draft",t:"ome",txt:"The OME sent your draft OPCR for 1st Half, CY 2027",when:"Dec 10",btn:"",go:()=>go("opcr"),old:true});
+  L.forEach(x=>{ if(x.old) NT.read.add(x.id); });
+  return L;
+}
+function updateBadge(){ const b=document.getElementById("ntBadge"); if(!b) return; const u=notes().filter(x=>!NT.read.has(x.id)).length; b.textContent=u||""; b.style.display=u?"":"none"; }
+function renderNt(){
+  const L=notes(), un=L.filter(x=>!NT.read.has(x.id)), rv=L.filter(x=>x.t==="rev");
+  const show = NT.tab==="unread"?un : NT.tab==="rev"?rv : L;
+  window._nt=show;
+  let h=`<div class="top"><div><h1>Notifications</h1><div class="sub">Updates from your employees, the OME and deadline reminders.</div></div>
+    <button class="btn" ${un.length?"":"disabled"} onclick="notes().forEach(x=>NT.read.add(x.id));renderNt();updateBadge()">${I.check}Mark all as read</button></div>
+    <div class="card"><div class="tabs"><div class="${NT.tab==="all"?"on":""}" onclick="NT.tab='all';renderNt()">All</div><div class="${NT.tab==="unread"?"on":""}" onclick="NT.tab='unread';renderNt()">Unread (${un.length})</div><div class="${NT.tab==="rev"?"on":""}" onclick="NT.tab='rev';renderNt()">Revision requests (${rv.length})</div></div>`;
+  h+= show.length ? show.map((x,i)=>{ const [bg,fg,ic]=NI[x.t], u=!NT.read.has(x.id);
+     return `<div class="nt ${u?"un":""}" onclick="ntOpen(${i})"><div class="nic" style="background:${bg};color:${fg}">${ic}</div><div style="flex:1"><div style="font-size:14px">${x.txt}</div><div class="muted" style="margin-top:3px">${x.when}</div></div>
+       ${x.btn?`<button class="btn sm">${x.btn}</button>`:""}<span class="dot" style="background:${u?"#2563eb":"transparent"}"></span></div>`; }).join("")
+    : `<div class="empty" style="padding:50px">Nothing here.</div>`;
+  document.getElementById("pgNt").innerHTML=h+`</div>`;
+}
+function ntOpen(i){ const x=window._nt[i]; NT.read.add(x.id); updateBadge(); x.go(); }
+
+// ================= DASHBOARD =================
+function renderDash(){
+  const hr=new Date().getHours(), greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+  const opcr={draft:["Draft","p-draft","Waiting for you to agree or revise"],sent:["Sent for revision","p-sent","With the OME"],agreed:["Agreed","p-agreed","Signed Dec 14, 2026 · Locked"]}[S.status];
+  const agreedN=EMP.filter(n=>stOf(n)==="agreed").length, revN=EMP.filter(n=>stOf(n)==="rev").length;
+  const next=dlData().filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1)[0];
+  const acts=[];
+  if(S.status==="draft") acts.push(["#f59e0b","<b>Your OPCR</b> is waiting for you to agree or revise","Due Dec 15, 2026","Open","go('opcr')"]);
+  if(S.status==="agreed"&&!C.sent) acts.push(["#2563eb","<b>Cascade</b> your OPCR tasks to employees","They cannot start until you send","Open","go('cascade')"]);
+  if(C.sent) EMP.forEach((n,k)=>{ if(stOf(n)==="rev"&&REV[n]) acts.push(["#f97316",`<b>${esc(n)}</b> requested a revision`,`${REV[n].length} change${REV[n].length>1?"s":""}`,"Review",`openFrom(${k},'dash')`]); });
+  let prog="";
+  if(C.sent){
+    let tot=0,dn=0; const rows=EMP.map(n=>{const p=progOf(n),d=p.filter(x=>x.s==="d").length; tot+=p.length; dn+=d; return [n,stOf(n)==="agreed"?Math.round(d/p.length*100):null];});
+    const pct=Math.round(dn/tot*100);
+    prog=`<h4><span style="color:var(--blue)">${I.check.replace('M20 6 9 17l-5-5','M3 3v18h18M18 17V9M13 17V5M8 17v-3')}</span>Employees' progress <b style="margin-left:auto">${pct}%</b></h4>
+      <div class="pbar" style="width:100%;height:10px"><i style="width:${pct}%"></i></div><div class="muted" style="margin-top:6px">${dn} of ${tot} tasks done</div>`+
+      rows.map(([n,v])=>`<div style="display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px"><span style="width:170px">${esc(n)}</span>${v===null?`<div class="pbar" style="flex:1;width:auto"></div><span class="muted" style="width:120px;text-align:right;font-size:12px">Not agreed yet</span>`:`<div class="pbar ${v===100?"done":""}" style="flex:1;width:auto"><i style="width:${v}%"></i></div><b style="width:120px;text-align:right">${v}%</b>`}</div>`).join("")+
+      `<div class="link" onclick="go('status')">See all in Status ${'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'}</div>`;
+  } else prog=`<h4>Office progress</h4><div class="muted">Progress shows once you cascade tasks to employees.</div>`;
+  let opcrP="";
+  if(C.sent){
+    let html="", tD=0, tA=0;
+    casRows().forEach(({r,i})=>{
+      if(r.sec){ html+=`<div style="font-size:13px;font-weight:700;color:var(--s800);margin:16px 0 4px">${r.sec}</div>`; return; }
+      const who=EMP.filter(n=>{const a=C.assign[i]||[]; return a.includes("ALL")||a.includes(n);});
+      let d=0; who.forEach(n=>{ if(stOf(n)!=="agreed") return; const p=progOf(n).find(x=>x.r.mfo===r.mfo); if(p&&p.s==="d") d++; });
+      tD+=d; tA+=who.length; const v=who.length?Math.round(d/who.length*100):0;
+      html+=`<div style="display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px"><b style="width:70px">${esc(r.mfo)}</b><span style="width:260px;color:var(--s600)">${esc(r.pap)}</span>
+        <div class="pbar ${v===100?"done":""}" style="flex:1;width:auto"><i style="width:${v}%"></i></div><span class="muted" style="width:150px;text-align:right;font-size:13px">${d} of ${who.length} employees done</span><b style="width:44px;text-align:right">${v}%</b></div>`;
+    });
+    const tp=tA?Math.round(tD/tA*100):0;
+    opcrP=`<div class="cc" style="margin-top:16px"><h4><span style="color:var(--blue)">${'<svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="12" cy="13" r="2"/><path d="M8 19a4 4 0 0 1 8 0"/></svg>'}</span>My OPCR progress <b style="margin-left:auto">${tp}%</b></h4>
+      <div class="muted">Each row: how many of the assigned employees finished that task. Employees who have not agreed yet count as not done.</div>${html}
+      <div class="link" onclick="go('opcr')">Open My OPCR ${'<svg class="i" viewBox="0 0 24 24" style="width:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'}</div></div>`;
+  } else if(S.status==="agreed") opcrP=`<div class="cc" style="margin-top:16px"><h4>My OPCR progress</h4><div class="muted">Progress shows once you cascade tasks to employees.</div></div>`;
+  document.getElementById("pgDash").innerHTML=`<div class="top"><div><h1>${greet}, Delyn</h1><div class="sub">Office of Human Resource Management · 1st Half, CY 2027</div></div></div>
+   <div class="c3">
+    <div class="cc" style="cursor:pointer" onclick="go('opcr')"><div class="muted">My OPCR</div><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><b style="font-size:22px">${opcr[0]}</b></div><div class="muted" style="margin-top:6px">${opcr[2]}</div></div>
+    <div class="cc" style="cursor:pointer" onclick="go('emp')"><div class="muted">IPCRs agreed</div><b class="big">${C.sent?`${agreedN} of ${EMP.length}`:"Not cascaded"}</b><div class="muted" style="margin-top:6px">${C.sent?`${revN} revision request${revN===1?"":"s"} · ${EMP.length-agreedN-revN} waiting`:"Send tasks from Cascade first"}</div></div>
+    <div class="cc" style="cursor:pointer" onclick="go('dl')"><div class="muted">Next deadline</div><b class="big">${fmtD(next.date)}</b><div class="muted" style="margin-top:6px">${next.g} · ${next.lab} · ${daysTo(next.date)} days left</div></div>
+   </div>${opcrP}
+   <div class="c2">
+    <div class="cc"><h4><span style="color:#c2410c">${'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'}</span>Needs your action ${acts.length?`<span class="pill p-rev" style="margin-left:auto">${acts.length}</span>`:""}</h4>
+     ${acts.length?acts.map(a=>`<div class="act"><span class="dot" style="background:${a[0]}"></span><div style="flex:1">${a[1]}<div class="muted">${a[2]}</div></div><button class="btn sm" onclick="${a[4]}">${a[3]}</button></div>`).join(""):`<div class="muted" style="padding:10px 0">Nothing needs your action right now.</div>`}</div>
+    <div class="cc">${prog}</div>
+   </div>`;
+}
+const _toast=toast; toast=function(m){ _toast(m); updateBadge(); };
+
+/* ============================================================
+   OPCR SHEET: same layout as the real OHRM OPCR (cols A–N),
+   used for Print, PDF and the real .xlsx download.
+   ============================================================ */
+const OC="ABCDEFGHIJKLMN".split(""), OW={A:2,B:24,C:26,D:30,E:9,F:17,G:21,H:10,I:5,J:5,K:5,L:8,M:9,N:22};
+const OFILL={sec:"F9C74F",rate:"FFF2CC",appr:"FCE4B0",rating:"BDD7EE"};
+const OPCODE="MSUN-OHRM-OPCR-01-2027-REV00";
+const onum=v=>{ const m=String(v??"").match(/^\s*([\d.]+)\s*%?\s*$/); return m?Number(m[1]):(v||""); };
+function opcrModel(){
+  const R=[]; let n=0; const row=(h,c)=>{ n++; R.push({n,h,cells:c||[]}); return n; }; const X=(col,v,o={})=>({col,v,...o});
+  const agreed=S.status==="agreed";
+  row(null);
+  row(null,[X("B",OPCODE,{to:"D",down:1,b:1,al:"center"}),X("F","Mindanao State University at Naawan",{to:"J",bold:1,al:"center"})]);
+  row(null,[X("F","9023 Naawan, Misamis Oriental",{to:"J",al:"center"})]);
+  row(null);
+  row(null,[X("B","OFFICE PERFORMANCE COMMITMENT AND REVIEW (OPCR)",{to:"N",bold:1,sz:11,al:"center"})]);
+  row(null);
+  row(26,[X("B","I, DELYN M. BUCAY, Head of the Office of Human Resource Management, commit to deliver and agree to be rated on the attainment of the following targets in accordance with the indicated measures for the period January to June 2027.",{to:"N",wrap:1,font:"cal"})]);
+  row(null); row(null);
+  row(null,[X("I","DELYN M. BUCAY",{to:"K",bold:1,al:"center",bB:1}),X("L",agreed?"Dec 14, 2026":"",{to:"M",al:"center",bB:1})]);
+  row(null,[X("I","Head of Office",{to:"K",al:"center"}),X("L","Date",{to:"M",al:"center"})]);
+  row(null);
+  row(null,[X("B","Approved by:",{to:"N",bold:1,fill:"appr"})]);
+  row(null); row(null);
+  row(null,[X("G","ELNOR C. ROA, PhD",{to:"H",bold:1,al:"center",bB:1}),X("I","",{to:"K",bB:1})]);
+  row(null,[X("G","Name and Signature of Head of Agency",{to:"H",al:"center"}),X("I","Date",{to:"K",al:"center"})]);
+  row(null);
+  row(26,[X("B","MFO",{hd:1,fill:"sec"}),X("C","PAP",{hd:1,fill:"sec"}),X("D","SUCCESS INDICATORS",{to:"E",hd:1,fill:"sec"}),X("F","Actual Accomplishments",{hd:1,fill:"sec"}),X("G","Divisions/ individuals Accountable",{hd:1,fill:"sec"}),X("H","% Distribution",{hd:1,fill:"sec"}),X("I","Rating",{to:"L",hd:1,fill:"sec"}),X("M","Average Score",{hd:1,fill:"sec"}),X("N","Remarks",{hd:1,fill:"sec"})]);
+  row(null,[X("B","",{down:1,hd:1}),X("C","",{down:1,hd:1}),X("D","Measure",{down:1,hd:1}),X("E","Targets",{hd:1}),X("F","1st Half",{down:1,hd:1}),X("G","",{down:1,hd:1}),X("H","",{down:1,hd:1}),X("I","Q1",{hd:1}),X("J","E2",{hd:1}),X("K","T3",{hd:1}),X("L","K=ave of h,i,j",{down:1,hd:1}),X("M","(l = g x k)",{down:1,hd:1}),X("N","(m)",{down:1,hd:1})]);
+  row(null,[X("E","1st Half",{hd:1}),X("I","(h)",{hd:1}),X("J","(i)",{hd:1}),X("K","(j)",{hd:1})]);
+  const secs=[], items=[]; let cur=null;
+  S.rows.forEach((r,i)=>{
+    if(r.sec){ const sr=row(14,[X("B",r.sec.replace(/\s*\(\d+%\)/,"").toUpperCase(),{to:"G",bold:1,fill:"sec",b:1}),X("H","",{bold:1,fill:"sec",b:1,fmt:"0%",al:"center"}),X("I","",{to:"N",fill:"sec",b:1})]); cur={row:sr,first:null,last:null}; secs.push(cur); return; }
+    if(r.remove) return;
+    const a=C.assign[i]||[], who=a.includes("ALL")?"All OHRM personnel":a.join(", ");
+    const rn=n+1, w=onum(r.w);
+    row(37.5,[X("B",r.mfo,{b:1,wrap:1,va:"top"}),X("C",r.pap,{b:1,wrap:1,va:"top"}),X("D",r.mea,{b:1,wrap:1,va:"top"}),X("E",onum(r.tg),{b:1,al:"center"}),X("F","",{b:1}),
+      X("G",who,{b:1,wrap:1,va:"top"}),X("H",w!==""?w/100:"",{b:1,fmt:"0%",al:"center"}),X("I","",{b:1,fill:"rate"}),X("J","",{b:1,fill:"rate"}),X("K","",{b:1,fill:"rate"}),
+      X("L","",{b:1,fmt:"0.00",al:"right",f:`IF(COUNT(I${rn}:K${rn})=0,"",AVERAGE(I${rn}:K${rn}))`}),X("M","",{b:1,fmt:"0.00",al:"right",f:`IF(OR(H${rn}="",L${rn}=""),"",H${rn}*L${rn})`}),X("N","",{b:1,wrap:1})]);
+    if(!cur.first) cur.first=rn; cur.last=rn; items.push(rn);
+  });
+  secs.forEach(sc=>{ const c=R[sc.row-1].cells.find(x=>x.col==="H"); const tot=S.rows.filter(()=>true); if(sc.first){ c.f=`SUM(H${sc.first}:H${sc.last})`; let v=0; for(let k=sc.first;k<=sc.last;k++){ const h=R[k-1].cells.find(x=>x.col==="H"); v+=Number(h.v)||0; } c.v=Math.round(v*100)/100; } });
+  const i0=items[0], i1=items[items.length-1];
+  row(null,[X("B","RATING",{to:"N",bold:1,fill:"rating",b:1})]);
+  row(null,[X("B","Total Overall Rating",{to:"G",bold:1,b:1}),X("H",secs.reduce((a,sc)=>a+(R[sc.row-1].cells.find(x=>x.col==="H").v||0),0),{bold:1,b:1,fmt:"0.00%",al:"right",f:secs.map(sc=>"H"+sc.row).join("+")}),X("I","",{to:"L",b:1}),X("M","",{bold:1,b:1,fmt:"0.00",al:"right",f:`IF(COUNT(M${i0}:M${i1})=0,"",SUM(M${i0}:M${i1}))`}),X("N","",{b:1})]);
+  row(null,[X("B","Final Average Rating",{to:"G",bold:1,b:1}),X("H","",{to:"N",b:1})]);
+  row(null,[X("B","Adjectival Rating",{to:"G",bold:1,b:1}),X("H","",{to:"N",b:1})]);
+  row(null,[X("B","Assessed by:",{to:"N",bold:1,b:1})]);
+  row(30,[X("B","",{to:"D",bLR:1}),X("E","",{to:"J",bLR:1}),X("K","",{to:"N",bLR:1})]);
+  row(15,[X("B","RHODA D. PERPETUA, CPA",{to:"D",bold:1,al:"center",bLR:1}),X("E","ARLEEN B. UY",{to:"J",bold:1,al:"center",bLR:1}),X("K","ELNOR C. ROA, PhD",{to:"N",bold:1,al:"center",bLR:1})]);
+  row(null,[X("B","Vice Chancellor for Administration & Finance",{to:"D",al:"center",bLR:1}),X("E","PMT Chair",{to:"J",al:"center",bLR:1}),X("K","University Chancellor",{to:"N",al:"center",bLR:1})]);
+  row(null,[X("B","Date: ________________",{to:"D",al:"center",b:1}),X("E","Date: ________________",{to:"J",al:"center",b:1}),X("K","Date: ________________",{to:"N",al:"center",b:1})]);
+  return R;
+}
+const ocol=c=>OC.indexOf(c);
+function ofmt(c){ if(c.v===""||c.v==null) return ""; if(c.fmt==="0%") return Math.round(c.v*100)+"%"; if(c.fmt==="0.00%") return (c.v*100).toFixed(2)+"%"; return c.v; }
+function opcrSheetHTML(print){
+  const R=opcrModel(), cov=new Set();
+  R.forEach(r=>r.cells.forEach(c=>{ for(let y=0;y<=(c.down||0);y++) for(let x=ocol(c.col);x<=ocol(c.to||c.col);x++) if(y||x>ocol(c.col)) cov.add((r.n+y)+":"+OC[x]); }));
+  const k=print?5.6:7.2;
+  let h=`<table class="xs" style="${print?"width:100%;font-size:10px":""}"><colgroup>${print?"":'<col style="width:36px">'}${OC.map(c=>`<col style="width:${Math.round(OW[c]*k)}px">`).join("")}</colgroup>`;
+  if(!print) h+=`<thead><tr><th></th>${OC.map(c=>`<th>${c}</th>`).join("")}</tr></thead>`;
+  h+="<tbody>";
+  R.forEach(r=>{ h+=`<tr style="height:${Math.round((r.h||15)*1.33)}px">${print?"":`<td class="rn">${r.n}</td>`}`;
+    OC.forEach(col=>{ if(cov.has(r.n+":"+col)) return; const c=r.cells.find(x=>x.col===col); if(!c){ h+=`<td${print?' style="border:0"':""}></td>`; return; }
+      const cs=ocol(c.to||c.col)-ocol(c.col)+1, rs=(c.down||0)+1, st=[];
+      if(c.fill) st.push("background:#"+OFILL[c.fill]); if(c.hd||c.bold) st.push("font-weight:700"); if(c.sz) st.push("font-size:"+(c.sz+3)+"px");
+      if(c.font==="cal") st.push("font-family:Calibri,Carlito,Arial,sans-serif;font-size:13px");
+      st.push("text-align:"+(c.al||(c.hd?"center":"left"))); st.push("vertical-align:"+(c.va==="top"?"top":"middle"));
+      const brd=c.b||c.hd?"b-all":c.bLR?"b-lr":c.bB?"b-b":"";
+      if(print){ if(brd==="b-all") st.push("border:1px solid #333"); else if(brd==="b-lr") st.push("border:0;border-left:1px solid #333;border-right:1px solid #333"); else if(brd==="b-b") st.push("border:0;border-bottom:1px solid #333"); else st.push("border:0"); }
+      h+=`<td class="${brd} ${c.wrap||c.hd?"wr":""}" ${cs>1?`colspan="${cs}"`:""} ${rs>1?`rowspan="${rs}"`:""} style="${st.join(";")}">${esc(ofmt(c))}</td>`; });
+    h+="</tr>"; });
+  return h+"</tbody></table>";
+}
+function loadExcelJS(){ return new Promise((ok,no)=>{ if(window.ExcelJS) return ok(); const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+async function exportOpcr(kind){
+  document.getElementById("opDlMenu").classList.remove("on");
+  if(kind!=="xls"){
+    const w=window.open("","_blank"); if(!w){ toast("Allow pop-ups to print or save as PDF"); return; }
+    const css=[...document.styleSheets].map(ss=>{ try{ return [...ss.cssRules].map(r=>r.cssText).filter(t=>t.startsWith("table.xs")).join(""); }catch(e){ return ""; } }).join("");
+    w.document.write(`<html><head><title>${OPCODE}</title><style>body{margin:14px;font-family:Arial,sans-serif}${css}@page{size:A4 landscape;margin:10mm}</style></head><body>${opcrSheetHTML(true)}<script>window.onload=()=>window.print()<\/script></body></html>`);
+    w.document.close(); toast(kind==="pdf"?"In the print window, choose “Save as PDF”":"Opening the print window"); return;
+  }
+  try{ await loadExcelJS(); }catch(e){ toast("Could not load the Excel maker (no internet?)"); return; }
+  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet("OPCR",{pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0},views:[{showGridLines:false}]});
+  ws.columns=OC.map(c=>({key:c,width:OW[c]}));
+  const thin={style:"thin"}, R=opcrModel();
+  R.forEach(r=>{ if(r.h) ws.getRow(r.n).height=r.h;
+    r.cells.forEach(c=>{ const a=c.col+r.n, z=(c.to||c.col)+(r.n+(c.down||0)); if(a!==z) ws.mergeCells(a+":"+z);
+      const cell=ws.getCell(a); cell.value = c.f ? {formula:c.f, result: c.v===""?undefined:c.v} : (c.v===""?null:c.v);
+      cell.font={name:c.font==="cal"?"Calibri":"Arial",size:c.font==="cal"?11:(c.sz||9),bold:!!(c.bold||c.hd)};
+      cell.alignment={horizontal:c.al||(c.hd?"center":undefined),vertical:c.va==="top"?"top":"middle",wrapText:!!(c.wrap||c.hd)};
+      if(c.fmt) cell.numFmt=c.fmt;
+      const brd=(c.b||c.hd)?{top:thin,left:thin,bottom:thin,right:thin}:c.bLR?{left:thin,right:thin}:c.bB?{bottom:thin}:null;
+      for(let y=r.n;y<=r.n+(c.down||0);y++) for(let x=ocol(c.col);x<=ocol(c.to||c.col);x++){ const cc=ws.getCell(OC[x]+y); if(brd) cc.border=brd; if(c.fill) cc.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF"+OFILL[c.fill]}}; }
+    }); });
+  ws.pageSetup.printArea="A1:N"+R.length;
+  const buf=await wb.xlsx.writeBuffer(), a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})); a.download=OPCODE+".xlsx"; a.click();
+  toast("Downloaded the OPCR as Excel (.xlsx)");
+}
+
+/* Demo start: OPCR already agreed and cascaded, so progress shows right away */
+function demoStart(){ S.status="agreed"; S.rows.forEach((r,i)=>{ if(!r.sec) C.assign[i]=["ALL"]; }); C.sent=true; }
+function demoReset(){ S.status="draft"; S.editing=false; C.assign={}; C.sent=false; C.editing=false; toast("Demo: back to the Draft OPCR · agree and cascade to see progress again"); go('opcr'); }
+demoStart();
+S.page="dash";
+go('dash');
+</script>
+</body>
+</html>

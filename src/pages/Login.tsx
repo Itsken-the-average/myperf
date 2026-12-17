@@ -18,7 +18,7 @@ export default function Login() {
   const [forgot, setForgot] = useState(false);
   const [unlocked, setUnlocked] = useState(false); // fields stay read-only until clicked, so the browser cannot autofill them
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to="/app" replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -34,7 +34,7 @@ export default function Login() {
     setLoading(true);
     const ok = await login(id, pw, remember);
     setLoading(false);
-    if (ok) navigate("/dashboard", { replace: true });
+    if (ok) navigate("/app", { replace: true });
     else { setFailed("Wrong employee ID or password. Please try again."); setPw(""); }
   }
 
