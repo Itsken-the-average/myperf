@@ -50,9 +50,9 @@ No passwords or API keys are in the image or the repository. The app uses sample
 
 ## Deployment
 
-**Live site:** https://YOUR-PROJECT.vercel.app  ← replace with your Vercel production link
+**Live site:** myperf-taupe.vercel.app 
 
-**Repository:** https://github.com/YOUR-USERNAME/YOUR-REPO  ← replace
+**Repository:** https://github.com/Itsken-the-average/myperf 
 
 ### How it works (CI/CD)
 
