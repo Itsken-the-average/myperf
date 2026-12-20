@@ -1,113 +1,41 @@
-/* Tailwind CSS v4 + MyPerf theme taken from the Figma screens. */
+/* Tailwind CSS v4 + the MyPerf look (from version-2). */
 @import "tailwindcss";
-
-/* "dark:" classes follow the .dark class on <html> (set in Appearance). */
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dcebff;
-  --color-brand-500: #2f7cf6;
-  --color-brand-600: #1f6feb;
-  --color-brand-700: #1a5fd0;
-  --color-page: #f3f6fb;
-  --color-band: #fdf3c4;      /* section row (I. STRATEGIC PRIORITIES) */
-  --color-subband: #fdf1e7;   /* sub-section row (1. ADVANCE AND HIGHER EDUCATION) */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-page: #f8fafc;
+  --color-band: #fdf3c4;     /* section rows in the forms (I. STRATEGIC PRIORITIES) */
+  --color-subband: #fdf1e7;
 }
 
+html, body, #root { height: 100%; }
 body { background: var(--color-page); color: #0f172a; }
 
-/* ------------------------------------------------------------------
-   DARK MODE (Appearance > Dark mode)
-   Every page uses Tailwind colors such as bg-white, text-slate-900 and
-   border-slate-200. In dark mode we swap those colors here, in one place,
-   so all 36 pages turn dark without changing each page.
-   ------------------------------------------------------------------ */
-.dark {
-  color-scheme: dark;              /* dark scrollbars, date pickers and dropdowns */
-
-  /* Surfaces and neutrals: pure charcoal grays (no blue tint), like the reference */
-  --color-page: #0a0a0a;           /* page background */
-  --color-white: #171717;          /* cards, inputs, sidebar */
-  --color-slate-50: #1c1c1c;       /* soft panels inside cards */
-  --color-slate-100: #262626;      /* hover, active menu, gray badges */
-  --color-slate-200: rgb(255 255 255 / 0.10);   /* borders: see-through white, like the reference */
-  --color-slate-300: rgb(255 255 255 / 0.15);   /* input and button borders */
-  --color-slate-400: #737373;      /* icons */
-  --color-slate-500: #a1a1a1;      /* muted text */
-  --color-slate-600: #c4c4c4;
-  --color-slate-700: #d4d4d4;
-  --color-slate-800: #e5e5e5;
-  --color-slate-900: #fafafa;      /* headings */
-
-  /* Brand: a lighter, softer blue that sits better on the charcoal background */
-  --color-brand-50: #262626;       /* active menu background stays neutral gray */
-  --color-brand-100: #1d3557;      /* soft blue glow for focus rings */
-  --color-brand-500: #7ab4fb;      /* focus edges, progress */
-  --color-brand-600: #60a5fa;      /* buttons, links, active menu text */
-  --color-brand-700: #93c5fd;      /* button hover: one step lighter */
-
-  /* Form section rows: soft olive, like the reference chart area */
-  --color-band: #33341f;
-  --color-subband: #29291c;
-
-  /* Status colors: deep green "ok" like the reference, calm amber and red */
-  --color-emerald-50: #0f3d24;
-  --color-emerald-100: #0f3d24;
-  --color-emerald-200: #14532d;
-  --color-emerald-500: #22c55e;
-  --color-emerald-600: #16a34a;
-  --color-emerald-700: #bbf7d0;
-  --color-emerald-800: #dcfce7;
-  --color-amber-50: #33270a;
-  --color-amber-100: #3a2c0b;
-  --color-amber-400: #d4a017;
-  --color-amber-700: #fbbf24;
-  --color-amber-800: #fcd34d;
-  --color-amber-900: #fde68a;
-  --color-red-50: #3a1414;
-  --color-red-100: #451818;
-  --color-red-200: #6b1f1f;
-  --color-red-700: #fca5a5;
-  --color-sky-50: #0e2a3a;
-  --color-sky-100: #12334a;
-  --color-sky-200: #1e4f6e;
-  --color-sky-800: #bae6fd;
-  --color-orange-100: #3a2210;
-  --color-orange-800: #fdba74;
-  --color-orange-900: #fed7aa;
-  --color-indigo-100: #23234a;
-  --color-indigo-800: #c7d2fe;
-  --color-violet-100: #2c1e4a;
-  --color-violet-800: #ddd6fe;
-}
-.dark body { color: #e5e5e5; }
-.dark .text-white { color: #ffffff; }   /* white text stays white */
-/* On the lighter blue, dark text is easier to read than white (about 7:1 contrast). */
-.dark .bg-brand-600.text-white { color: #0b1526; }
-
-/* Dark mode "texture" from the reference (shadcn/ui style):
-   text fields get a faint white fill and a 15% white edge, so they look like
-   soft glass on top of the cards. */
-.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.dark select,
-.dark textarea {
-  background-color: rgb(255 255 255 / 0.045);
-}
-.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(:focus),
-.dark select:not(:focus),
-.dark textarea:not(:focus) {
-  border-color: rgb(255 255 255 / 0.15);
-}
-.dark select option { background-color: #171717; }          /* dropdown list stays dark */
-.dark input:disabled, .dark select:disabled, .dark textarea:disabled { background-color: rgb(255 255 255 / 0.02); }
-.dark .bg-slate-200 { background-color: #3a3a3a; }          /* chart bars and legend squares stay visible */
-
-/* Inputs use 16px text so phones do not zoom in when typing. */
-input, select, textarea { font-size: 1rem; }
+/* Excel-style sheet (Form | Excel view and printing) */
+.sheet { border-collapse: collapse; width: 100%; font-size: 12px; background: #fff; }
+.sheet td, .sheet th { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
+.sheet th { background: #f1f5f9; font-weight: 700; text-align: left; }
+.sheet .rowno { width: 34px; background: #f1f5f9; color: #64748b; text-align: center; font-weight: 600; }
+.sheet .band td { background: var(--color-band); font-weight: 700; }
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
+  .print-area { position: static !important; overflow: visible !important; height: auto !important; max-height: none !important; }
+  body { background: #fff; }
+  aside, header.app-top { display: none !important; }
+  main { padding: 0 !important; overflow: visible !important; height: auto !important; }
 }
+
+/* Spreadsheet look for the "Excel view" */
+.xl { border-collapse: collapse; table-layout: fixed; font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #111; background: #fff; }
+.xl td { border: 1px solid #e2e8f0; padding: 2px 4px; line-height: 1.25; overflow: hidden; word-break: break-word; height: 20px; }
+.xl td.xl-b { border: 1px solid #000; }
+.xl th.xl-col, .xl th.xl-corner { position: sticky; top: 0; z-index: 2; background: #eef2f7; border: 1px solid #cbd5e1; color: #475569; font-weight: 600; height: 20px; text-align: center; }
+.xl th.xl-row { position: sticky; left: 0; z-index: 1; background: #eef2f7; border: 1px solid #cbd5e1; color: #475569; font-weight: 600; text-align: center; width: 40px; }
+.xl th.xl-corner { left: 0; z-index: 3; }
+@media print { .xl th.xl-col, .xl th.xl-row, .xl th.xl-corner { display: none; } }

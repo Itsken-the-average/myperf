@@ -1,6 +1,10 @@
+# Start MyPerf with one command: docker compose up --build -d
+# Then open http://localhost:8080
 services:
   web:
     build: .
+    image: myperf:1.0
+    container_name: myperf
     ports:
-      - "8080:80"
+      - "8080:80" # laptop port 8080 -> container port 80 (Nginx)
     restart: unless-stopped
