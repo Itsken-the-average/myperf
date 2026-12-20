@@ -3,11 +3,15 @@ import { Eye } from "lucide-react";
 import { useStore } from "../../store/Store";
 import { ipcrFormOf, ipcrTotal, opcrFormOf, opcrTasksOf, opcrTotal, userById } from "../../store/selectors";
 import { adjectival, f2 } from "../../lib/rating";
-import { Card, CardTitle, PageHeader, Pill, SearchBox, Select, TableWrap, td, th } from "../../components/ui";
+import { Card, CardTitle, PageHeader, Pill, SearchBox, Select, TableWrap, td, th, Cols } from "../../components/ui";
 import { PrintMenu } from "../../components/FormTools";
 import { IpcrViewModal } from "../../components/IpcrViewModal";
 import { OpcrViewModal } from "../../components/OpcrViewModal";
-import { downloadTable } from "../../lib/sheet";
+import { downloadXlsx } from "../../lib/sheet";
+import { reportGrid, REPORT_CODE, type ReportData } from "../../lib/forms";
+import { ReportPrint } from "../../components/ReportPrint";
+import { fmtDateTime } from "../../lib/format";
+import { nowISO } from "../../lib/clock";
 
 const LEVELS = ["Outstanding", "Very Satisfactory", "Satisfactory", "Unsatisfactory", "Poor"];
 
@@ -31,9 +35,19 @@ export default function Reports() {
   const offices = state.offices.map((o) => ({ o, f: opcrFormOf(state, o.code), t: opcrTotal(opcrTasksOf(state, o.code)).total }))
     .sort((a, b) => (b.f.status === "graded" ? b.t : -1) - (a.f.status === "graded" ? a.t : -1));
 
+  // The report follows the filters on screen, in the MSUN report arrangement (same for print, PDF and Excel).
+  const report: ReportData = {
+    period: "1st Half 2027 (January to June)",
+    office: office === "all" ? "All offices" : office,
+    type: type === "all" ? "All" : type === "teaching" ? "Teaching" : "Non-teaching",
+    generated: fmtDateTime(nowISO()),
+    rows: shown.map((r, i) => ({ rank: i + 1, name: r.u.name, position: r.u.position, unit: `${r.u.office ?? ""}${r.u.dept ? ` · ${r.u.dept}` : ""}`, rating: r.total, adj: adjectival(r.total) })),
+    breakdown: LEVELS.map((l) => [l, shown.filter((r) => adjectival(r.total) === l).length] as [string, number]),
+    offices: offices.map((x) => ({ code: x.o.code, name: x.o.name, rating: x.f.status === "graded" ? f2(x.t) : "—", adj: x.f.status === "graded" ? adjectival(x.t) : "Not graded yet" })),
+    preparedBy: state.users.find((u) => u.office === "OHRM" && u.role === "head")?.name ?? "OHRM",
+  };
   const excel = async () => {
-    await downloadTable("MyPerf top performers 2027.xlsx", "Top performers", ["Rank", "Employee", "Position", "Office", "Rating", "Adjectival rating"],
-      shown.map((r, i) => [i + 1, r.u.name, r.u.position, r.u.office ?? "", Number(r.total.toFixed(2)), adjectival(r.total)]));
+    await downloadXlsx(`${REPORT_CODE} Top performers.xlsx`, reportGrid(report));
     toast("Report downloaded.");
   };
 
@@ -43,18 +57,21 @@ export default function Reports() {
 
   return (
     <>
+      <ReportPrint r={report} />
+      <div className="no-print">
       <PageHeader title="Reports" sub="Final ratings · 1st Half 2027 (January to June)" right={<PrintMenu form="report" onExcel={excel} />} />
       <div className="no-print mb-5 flex flex-wrap items-end gap-3">
         <Select label="Rating period" value="1st" onChange={() => {}} className="w-56" options={[{ value: "1st", label: "1st Half 2027 (Jan to Jun)" }]} />
         <Select label="Office" value={office} onChange={setOffice} className="w-44" options={[{ value: "all", label: "All offices" }, ...state.offices.map((o) => ({ value: o.code, label: o.code }))]} />
         <Select label="Employee type" value={type} onChange={setType} className="w-48" options={[{ value: "all", label: "All employees" }, { value: "teaching", label: "Teaching" }, { value: "non", label: "Non-teaching" }]} />
-        <SearchBox value={q} onChange={setQ} placeholder="Search name" className="w-56" />
+        <SearchBox label="Search" value={q} onChange={setQ} placeholder="Employee name" className="w-56" />
       </div>
       <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
         <div className="min-w-0">
           <h2 className="mb-2 text-[15px] font-bold">Top performers (IPCR) <span className="text-xs font-normal text-slate-500">· click a row to open the IPCR</span></h2>
           <TableWrap>
-            <table className="w-full min-w-[560px]">
+            <table className="w-full min-w-[560px] table-fixed">
+              <Cols w={[9, 31, 12, 11, 27, 10]} />
               <thead><tr><th className={th}>Rank</th><th className={th}>Employee</th><th className={th}>Office</th><th className={th}>Rating</th><th className={th}>Adjectival rating</th><th className={th}>IPCR</th></tr></thead>
               <tbody>
                 {shown.map((r, i) => (
@@ -88,7 +105,8 @@ export default function Reports() {
           </Card>
           <Card>
             <CardTitle sub="Final OPCR ratings from the OVCAA · click to open">Top offices (OPCR)</CardTitle>
-            <table className="w-full">
+            <table className="w-full table-fixed">
+              <Cols w={[16, 30, 18, 36]} />
               <thead><tr><th className={th}>Rank</th><th className={th}>Office</th><th className={th}>Rating</th><th className={th}>Adjectival</th></tr></thead>
               <tbody>
                 {offices.map((x, i) => (
@@ -106,6 +124,7 @@ export default function Reports() {
       </div>
       <IpcrViewModal ownerId={view} onClose={() => setView(null)} />
       <OpcrViewModal office={viewOffice} onClose={() => setViewOffice(null)} />
+      </div>
     </>
   );
 }

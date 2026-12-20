@@ -4,7 +4,7 @@ import { nameOf, userById } from "../../store/selectors";
 import { remindAppeal } from "../../store/actions";
 import type { Appeal } from "../../data/types";
 import { addDays, fmtDateTime } from "../../lib/format";
-import { Button, Card, Chips, FileChip, Modal, PageHeader, Pill, SearchBox, Select, TableWrap, td, th } from "../../components/ui";
+import { Button, Card, Chips, FileChip, Modal, PageHeader, Pill, SearchBox, Select, TableWrap, td, th, Cols, Field } from "../../components/ui";
 
 export const appealTone = (a: Appeal) => (a.status === "New" ? "dark" : a.status === "Reviewing" ? "blue" : a.status === "Re-graded" && !a.decidedAt ? "amber" : "green");
 export const appealLabel = (a: Appeal) => (a.status === "Kept" ? "Done · Kept" : a.status === "Re-graded" ? (a.decidedAt ? "Done · Re-graded" : "Re-grading") : a.status);
@@ -38,23 +38,24 @@ export default function AppealsLog() {
     <>
       <PageHeader title="Appeals" sub="Every IPCR and OPCR appeal filed in MyPerf · 1st Half 2027" />
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <Chips value={kind} onChange={setKind} items={[
+        <Field label="Form"><Chips value={kind} onChange={setKind} items={[
           { key: "all", label: `All (${state.appeals.length})` },
           { key: "IPCR", label: `IPCR (${state.appeals.filter((x) => x.form === "IPCR").length})` },
           { key: "OPCR", label: `OPCR (${state.appeals.filter((x) => x.form === "OPCR").length})` },
-        ]} />
+        ]} /></Field>
         <Select label="Office" value={office} onChange={setOffice} className="w-40" options={[{ value: "all", label: "All offices" }, ...state.offices.map((o) => ({ value: o.code, label: o.code }))]} />
         <Select label="Status" value={status} onChange={setStatus} className="w-36" options={[{ value: "all", label: "All" }, { value: "open", label: "Open" }, { value: "done", label: "Done" }]} />
-        <SearchBox value={q} onChange={setQ} placeholder="Search name or no." className="w-56" />
+        <SearchBox label="Search" value={q} onChange={setQ} placeholder="Name or appeal no." className="w-56" />
       </div>
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <TableWrap>
-          <table className="w-full min-w-[620px]">
+          <table className="w-full min-w-[620px] table-fixed">
+            <Cols w={[16, 20, 9, 11, 24, 20]} />
             <thead><tr><th className={th}>Appeal no.</th><th className={th}>Filed by</th><th className={th}>Form</th><th className={th}>Sent to</th><th className={th}>Filed on</th><th className={th}>Status</th></tr></thead>
             <tbody>
               {shown.map((x) => (
                 <tr key={x.id} onClick={() => setSel(x.id)} className={`cursor-pointer ${sel === x.id ? "bg-brand-50" : "hover:bg-slate-50"}`}>
-                  <td className={`${td} font-semibold`}>{x.no}</td>
+                  <td className={`${td} whitespace-nowrap font-semibold`}>{x.no}</td>
                   <td className={td}><b>{x.form === "IPCR" ? nameOf(state, x.filedBy) : x.office}</b><div className="text-xs text-slate-500">{x.form === "IPCR" ? x.office : userById(state, x.filedBy)?.last}</div></td>
                   <td className={td}>{x.form}</td>
                   <td className={td}>{userById(state, x.sentTo)?.role.toUpperCase().replace("DEAN", "Dean").replace("HEAD", "Head")}</td>

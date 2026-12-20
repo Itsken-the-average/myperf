@@ -25,7 +25,7 @@ export default function AssignApcr() {
     return (
       <>
         <PageHeader title="Assign APCR" />
-        <Empty title="The APCR is not approved yet" text="You can assign the APCR once it is approved." action={<Link to="/ome/apcr" className="text-sm font-semibold text-brand-600 underline">Open the APCR</Link>} />
+        <Empty title="The APCR is not confirmed yet" text="Finish the APCR in Create APCR and press Confirm APCR. Then you can assign it here." action={<Link to="/ome/apcr" className="text-sm font-semibold text-brand-600 underline">Go to Create APCR</Link>} />
       </>
     );
   }
@@ -52,7 +52,7 @@ export default function AssignApcr() {
       <TableWrap className="overflow-visible">
         <table className="w-full min-w-[860px] table-fixed">
           <Cols w={[38, 24, 10, 28]} />
-          <thead><tr><th className={th}>APCR task</th><th className={th}>Measure</th><th className={`${th} text-center`}>Target</th><th className={th}>Assigned to (Dean / Head)</th></tr></thead>
+          <thead><tr><th className={th}>APCR task</th><th className={th}>Measure</th><th className={`${th} text-center`}>Target</th><th className={th}>Department</th></tr></thead>
           <tbody>
             {shown.map((t) => (
               <tr key={t.id}>
@@ -60,7 +60,8 @@ export default function AssignApcr() {
                 <td className={td}>{t.measure}</td>
                 <td className={`${td} text-center font-bold`}>{t.target}</td>
                 <td className={td}>
-                  <MultiPicker options={options} value={pick(t)} allLabel="All offices" searchPlaceholder="Search college or office" width="100%" disabled={!!locked}
+                  <MultiPicker options={options} value={pick(t)} placeholder="Department" summary={(n) => `${n} department${n > 1 ? "s" : ""}`}
+                    allLabel="All departments" searchPlaceholder="Search department" width="100%" disabled={!!locked}
                     onChange={(v) => update((d) => setDraft(d, `apcr|${t.id}`, v))} />
                   {!locked && !sameSet(pick(t), t.divisions) && <div className="mt-1 text-xs font-semibold text-brand-700">● Not sent yet</div>}
                 </td>

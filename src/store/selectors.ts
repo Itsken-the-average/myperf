@@ -18,7 +18,7 @@ export function opcrFormOf(s: State, office: string) {
 }
 
 /** A task is done when it has evidence, or it needs none and was marked done. */
-export const isDone = (t: IpcrTask) => t.evidence.length > 0 || (t.noEvidence && t.done);
+export const isDone = (t: IpcrTask) => t.evidence.length > 0 || t.done;
 
 export function progressOf(tasks: IpcrTask[]) {
   const done = tasks.filter(isDone).length;

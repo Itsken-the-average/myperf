@@ -1,6 +1,6 @@
 // Every change to the data goes through one of these functions.
 // They receive a copy of the state (d) and change it.
-import type { AppealStatus, FileRef, Grade, IpcrTask, Section, State } from "../data/types";
+import type { AppealStatus, DirEntry, FileRef, Grade, IpcrTask, Role, Section, State } from "../data/types";
 import { nowISO } from "../lib/clock";
 import { uid } from "../lib/format";
 import { checkerOf, ipcrFormOf, ipcrTasksOf, nameOf, officeByCode, opcrFormOf, raterOf, userById } from "./selectors";
@@ -15,17 +15,75 @@ export function log(d: State, text: string) {
 const ohrmId = (d: State) => d.users.find((u) => u.role === "ohrm")?.id;
 
 // ------------------------------------------------------------ OHRM
-export function setTemplate(d: State, kind: "opcr" | "ipcr", file: string, size: string) {
-  d.templates[kind] = { file, size, uploadedAt: nowISO() };
+/** The sheet each template must have (from the MSUN SPMS workbook). */
+export const REQUIRED_SHEETS: Record<"opcr" | "ipcr", string[]> = { opcr: ["OPCRF"], ipcr: ["IPCRF"] };
+export function setTemplate(d: State, kind: "opcr" | "ipcr", file: string, size: string, sheets: string[] | null = null) {
+  const old = d.templates[kind];
+  const missing = sheets ? REQUIRED_SHEETS[kind].filter((r) => !sheets.some((s) => s.trim().toUpperCase() === r)) : [];
+  d.templates[kind] = {
+    file, size, uploadedAt: nowISO(), prev: old.file ? { file: old.file, size: old.size, uploadedAt: old.uploadedAt } : undefined,
+    sheets: sheets ?? undefined, check: sheets === null ? "unknown" : missing.length ? "missing" : "ok", missing,
+  };
+  log(d, `OHRM uploaded the ${kind.toUpperCase()} template (${file})`);
+}
+/** Cancel: undo the last upload (go back to the file before it, or to none). */
+export function cancelTemplate(d: State, kind: "opcr" | "ipcr") {
+  const p = d.templates[kind].prev;
+  d.templates[kind] = p?.file ? { ...p } : {};
+}
+/** Remove: delete the uploaded template. */
+export function removeTemplate(d: State, kind: "opcr" | "ipcr") {
+  d.templates[kind] = {};
+  log(d, `OHRM removed the ${kind.toUpperCase()} template`);
 }
 export function releaseTemplate(d: State, kind: "opcr" | "ipcr") {
   d.templates[kind].released = nowISO();
+  d.users.filter((u) => u.role !== "ohrm").forEach((u) => notify(d, u.id, `OHRM released the new ${kind.toUpperCase()} template.`));
   log(d, `OHRM released the ${kind.toUpperCase()} template`);
 }
 
+// ------------------------------------------------------------ Accounts (OHRM) and passwords
+/** OHRM adds a MyPerf account for an employee found in the campus HR list.
+ *  The first password is the employee ID; the employee can change it with "Forgot password". */
+export function addAccount(d: State, e: DirEntry, role: Role, office: string, dept?: string) {
+  const parts = e.name.trim().split(/\s+/);
+  const last = parts[parts.length - 1];
+  d.users.push({
+    id: uid("u"), empId: e.empId, password: e.empId, name: e.name, last,
+    initials: (parts[0][0] + last[0]).toUpperCase(), role, office, dept: dept || undefined,
+    position: role === "chair" ? "Chairperson" : role === "dean" ? "Dean" : role === "head" ? "Head" : e.position, email: e.email,
+  });
+  log(d, `OHRM added an account for ${e.name} (${e.empId})`);
+}
+export function setPassword(d: State, userId: string, password: string) {
+  const u = d.users.find((x) => x.id === userId);
+  if (u) u.password = password;
+}
+
 // ------------------------------------------------------------ OME
-export function addApcrRow(d: State, section: Section) {
-  d.apcr.tasks.push({ id: uid("a"), section, mfo: "", pap: "", measure: "", target: "", divisions: [] });
+/** OME confirms the APCR: it becomes final and can then be assigned. Empty rows are dropped. */
+export function confirmApcrDraft(d: State) {
+  d.apcr.tasks = d.apcr.tasks.filter((t) => t.mfo.trim() || t.measure.trim() || t.target.trim());
+  d.apcr.competencies = d.apcr.competencies.filter((c) => c.name.trim() || c.indicator.trim());
+  d.apcr.status = "approved";
+  d.apcr.approvedAt = nowISO();
+  log(d, "OME confirmed the APCR (final)");
+}
+/** Start over: one empty row in each section. */
+export function blankApcr(d: State) {
+  d.apcr.tasks = (["Strategic", "Core", "Support"] as Section[]).map((section) => ({ id: uid("a"), section, mfo: "", pap: "", measure: "", target: "", divisions: [] }));
+  d.apcr.competencies = [{ id: uid("c"), name: "", indicator: "" }];
+}
+export function addApcrRow(d: State, section: Section, which: "apcr" | "apcrNext" = "apcr") {
+  d[which]?.tasks.push({ id: uid("a"), section, mfo: "", pap: "", measure: "", target: "", divisions: [] });
+}
+/** Start a new APCR: one empty row in each section and one empty competency. */
+export function newApcr(d: State, period: string) {
+  d.apcrNext = {
+    status: "draft", period,
+    tasks: (["Strategic", "Core", "Support"] as Section[]).map((section) => ({ id: uid("a"), section, mfo: "", pap: "", measure: "", target: "", divisions: [] })),
+    competencies: [{ id: uid("c"), name: "", indicator: "" }],
+  };
 }
 export function submitApcr(d: State) {
   d.apcr.status = "submitted";
@@ -178,6 +236,15 @@ export function removeEvidence(d: State, taskId: string, fileId: string) {
 export function setDoneNoEvidence(d: State, taskId: string, done: boolean) {
   const t = d.ipcrTasks.find((x) => x.id === taskId);
   if (t) t.done = done;
+}
+/** The rater's actual (Dean / Head for an IPCR, OVCAA for an OPCR). */
+export function setRatedActual(d: State, form: "ipcr" | "opcr", taskId: string, value: string) {
+  const t = form === "ipcr" ? d.ipcrTasks.find((x) => x.id === taskId) : d.opcrTasks.find((x) => x.id === taskId);
+  if (t) t.ratedActual = value;
+}
+export function setOpcrActual(d: State, taskId: string, actual: string) {
+  const t = d.opcrTasks.find((x) => x.id === taskId);
+  if (t) t.actual = actual;
 }
 export function setActual(d: State, taskId: string, actual: string) {
   const t = d.ipcrTasks.find((x) => x.id === taskId);

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Eye, Star } from "lucide-react";
 import { useMe, useStore } from "../../store/Store";
-import { setOpcrGrade, submitOpcrGrades } from "../../store/actions";
+import { setOpcrGrade, submitOpcrGrades, setRatedActual } from "../../store/actions";
 import { opcrFormOf, opcrTasksOf, userById } from "../../store/selectors";
 import type { FileRef } from "../../data/types";
 import { fmtDate, fmtDateTime } from "../../lib/format";
@@ -55,12 +55,19 @@ export default function GradeOpcrs() {
             <TableWrap className="print-area mb-4 max-h-[520px] overflow-auto">
               <table className="w-full min-w-[920px]">
                 <thead className="sticky top-0 z-10"><tr>
-                  <th className={`${th} w-[30%]`}>Task</th><th className={th}>Weight</th><th className={th}>Q</th><th className={th}>E</th><th className={th}>T</th><th className={th}>A</th><th className={th}>Score</th><th className={th}>Evidence</th>
+                  <th className={`${th} w-[28%]`}>Task</th><th className={th}>Target</th><th className={th}>Actual</th><th className={th}>Weight</th><th className={th}>Q</th><th className={th}>E</th><th className={th}>T</th><th className={th}>A</th><th className={th}>Score</th><th className={th}>Evidence</th>
                 </tr></thead>
                 <tbody>
                   {tasks.map((t) => (
                     <tr key={t.id}>
-                      <td className={td}><div className="font-semibold">{t.task}</div><div className="text-xs text-slate-500">{t.section} · Target {t.target}</div></td>
+                      <td className={td}><div className="font-semibold">{t.task}</div><div className="text-xs text-slate-500">{t.section}</div></td>
+                      <td className={`${td} font-bold`}>{t.target}</td>
+                      <td className={`${td} w-32`}>
+                          <input aria-label={`Actual for ${t.task}`} value={t.ratedActual ?? ""} disabled={locked} placeholder={`e.g. ${t.target}`}
+                            onChange={(e) => update((d) => setRatedActual(d, "opcr", t.id, e.target.value))}
+                            className="h-9 w-full rounded-md border border-slate-300 px-1.5 text-[13px] font-semibold outline-none placeholder:text-xs placeholder:font-normal placeholder:text-slate-400 focus:border-brand-500 disabled:bg-slate-50" />
+                          {t.actual && <div className="mt-1 truncate text-[11px] text-slate-500" title={`Reported by the ratee: ${t.actual}`}>Ratee: {t.actual}</div>}
+                        </td>
                       <td className={td}>{t.weight}%</td>
                       {(["q", "e", "t"] as const).map((k) => (
                         <td key={k} className={td}><ScoreSelect label={`${k.toUpperCase()} for ${t.task}`} value={t.grade[k]} disabled={locked} onChange={(v) => update((d) => setOpcrGrade(d, t.id, { [k]: v }))} /></td>
@@ -75,7 +82,7 @@ export default function GradeOpcrs() {
                     </tr>
                   ))}
                 </tbody>
-                <tfoot><tr className="bg-slate-50 font-bold"><td className={td}>Total so far</td><td className={td}>100%</td><td className={td} colSpan={4} /><td className={td}>{f2(total)}</td><td className={td}>{graded === tasks.length ? adjectival(total) : ""}</td></tr></tfoot>
+                <tfoot><tr className="bg-slate-50 font-bold"><td className={td}>Total so far</td><td className={td} colSpan={2} /><td className={td}>100%</td><td className={td} colSpan={4} /><td className={td}>{f2(total)}</td><td className={td}>{graded === tasks.length ? adjectival(total) : ""}</td></tr></tfoot>
               </table>
             </TableWrap>
           )}

@@ -96,6 +96,9 @@ Type the employee ID and password on the login page. Tick "Remember me" to stay 
 | Faculty, already graded (Mark Villanueva) | 20240004 | faculty123 |
 | Head, OHRM (Gonzales) | 20249020 | head123 |
 | Staff, OHRM (Grace Lim) | 20240011 | staff123 |
+
+New accounts added in **Add account** (OHRM) log in with the employee ID as the first password. Try IDs 20240031 to 20240036.
+**Forgot password** sends a 6-digit code to the campus email (…@msunaawan.edu.ph). There is no email server yet, so the demo shows the code on screen.
 | OVCAA (Aquino) | 20249030 | ovcaa123 |
 
 To start over, click your name at the bottom left, then **Reset sample data**.
@@ -133,7 +136,9 @@ You can change it in `src/lib/clock.ts`.
 | Vercel settings | `vercel.json` |
 | Docker | `Dockerfile`, `nginx.conf`, `.dockerignore`, `docker-compose.yml` |
 | CI pipeline (GitHub Actions) | `.github/workflows/ci.yml` |
-| Login | `src/pages/Login.tsx` |
+| Login | `src/pages/Login.tsx`, background `public/login-bg.svg` |
+| Forgot password | `src/components/ForgotPassword.tsx` |
+| Add account (OHRM) | `src/pages/ohrm/AddAccount.tsx`, HR list in `src/data/seed.ts` (`DIRECTORY`) |
 | OHRM pages | `src/pages/ohrm/` |
 | OME pages | `src/pages/ome/` |
 | Dean and Head pages (same screens) | `src/pages/head/` |

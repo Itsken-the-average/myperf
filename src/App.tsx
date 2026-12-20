@@ -5,12 +5,14 @@ import { useStore } from "./store/Store";
 import { Layout, homeOf } from "./components/Layout";
 import Login from "./pages/Login";
 import Notifications from "./pages/Notifications";
+import Profile from "./pages/Profile";
 import OhrmDashboard from "./pages/ohrm/Dashboard";
 import Templates from "./pages/ohrm/Templates";
 import Deadlines from "./pages/ohrm/Deadlines";
 import Submissions from "./pages/ohrm/Submissions";
 import Reports from "./pages/ohrm/Reports";
 import AppealsLog from "./pages/ohrm/AppealsLog";
+import AddAccount from "./pages/ohrm/AddAccount";
 import Apcr from "./pages/ome/Apcr";
 import AssignApcr from "./pages/ome/AssignApcr";
 import Review from "./pages/ome/Review";
@@ -53,7 +55,9 @@ export default function App() {
         <Route path="submissions" element={<Submissions />} />
         <Route path="reports" element={<Reports />} />
         <Route path="appeals" element={<AppealsLog />} />
+        <Route path="accounts" element={<AddAccount />} />
         <Route path="notifications" element={<RoleNotifications />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       <Route path="/ome" element={<Guard role="ome" />}>
@@ -62,6 +66,7 @@ export default function App() {
         <Route path="divisions" element={<Navigate to="/ome/assign" replace />} />
         <Route path="review" element={<Review />} />
         <Route path="notifications" element={<RoleNotifications />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       {(["dean", "head"] as const).map((r) => (
@@ -72,6 +77,7 @@ export default function App() {
           <Route path="submit-opcr" element={<SubmitOpcr />} />
           <Route path="appeals" element={<Appeals />} />
           <Route path="notifications" element={<RoleNotifications />} />
+        <Route path="profile" element={<Profile />} />
         </Route>
       ))}
 
@@ -80,12 +86,14 @@ export default function App() {
         <Route path="monitoring" element={<Monitoring />} />
         <Route path="my-ipcr" element={<MyIpcr />} />
         <Route path="notifications" element={<RoleNotifications />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       <Route path="/employee" element={<Guard role="employee" />}>
         <Route path="my-ipcr" element={<MyIpcr />} />
         <Route path="graded" element={<GradedIpcr />} />
         <Route path="notifications" element={<RoleNotifications />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       {(["ovcaa"] as const).map((r) => (
@@ -93,6 +101,7 @@ export default function App() {
           <Route path="grade" element={<GradeOpcrs />} />
           <Route path="appeals" element={<Appeals />} />
           <Route path="notifications" element={<RoleNotifications />} />
+        <Route path="profile" element={<Profile />} />
         </Route>
       ))}
 

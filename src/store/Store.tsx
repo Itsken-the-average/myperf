@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { State, User } from "../data/types";
 import { seedState } from "../data/seed";
 
-const KEY = "myperf-state-v4"; // bump when the sample data changes
+const KEY = "myperf-state-v8"; // bump when the sample data changes
 const USER_KEY = "myperf-user";
 
 type Toast = { id: number; text: string };

@@ -41,6 +41,25 @@ export const USERS: User[] = [
   { id: "aquino", empId: "20249030", password: "ovcaa123", name: "Dr. Ramon Aquino", last: "Aquino", initials: "RA", role: "ovcaa", office: "OVCAA", position: "VC, Academic Affairs" },
 ];
 
+// Campus email for each account (used for "Forgot password" codes)
+const clean = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "");
+const mail = (u: User) => {
+  const first = clean(u.name.replace(/^(Dr\.|Engr\.)\s*/, "").split(/\s+/)[0]);
+  const last = clean(u.last);
+  return `${first === last ? first : `${first}.${last}`}@msunaawan.edu.ph`;
+};
+USERS.forEach((u) => { u.email = u.id === "ohrm" ? "ohrm@msunaawan.edu.ph" : mail(u); });
+
+// Campus HR list: employees who do not have a MyPerf account yet (OHRM adds them in "Add account")
+const DIRECTORY = [
+  { empId: "20240031", name: "Maria Santos", position: "Faculty", office: "CBIT", dept: "BSIT", email: "maria.santos@msunaawan.edu.ph" },
+  { empId: "20240032", name: "Nina Cruz", position: "Faculty", office: "CBIT", dept: "MKTG", email: "nina.cruz@msunaawan.edu.ph" },
+  { empId: "20240033", name: "Carla Mendez", position: "Staff", office: "OHRM", email: "carla.mendez@msunaawan.edu.ph" },
+  { empId: "20240034", name: "Ramil Ocampo", position: "Faculty", office: "CFMS", email: "ramil.ocampo@msunaawan.edu.ph" },
+  { empId: "20240035", name: "Leah Gomez", position: "Faculty", office: "CELS", email: "leah.gomez@msunaawan.edu.ph" },
+  { empId: "20240036", name: "Ivan Reyes", position: "Faculty", office: "CESS", email: "ivan.reyes@msunaawan.edu.ph" },
+];
+
 export const OFFICES: Office[] = [
   { code: "CBIT", name: "College of Business and Information Technology", kind: "college", headId: "coronel", checker: "ovcaa" },
   { code: "CFMS", name: "College of Fisheries and Marine Sciences", kind: "college", headId: "arriesgado", checker: "ovcaa" },
@@ -104,6 +123,10 @@ function buildOpcr(): OpcrTask[] {
 const OPCR = buildOpcr();
 const op = (id: string) => OPCR.find((t) => t.id === id)!;
 
+// Actual accomplishments typed by the Dean (only on OPCRs already submitted)
+const ACTUAL: Record<string, string> = { "80%": "84%", "5": "6", "4": "4", "2": "2", "75%": "78%", "98%": "99%", "100%": "100%", "95%": "96%", "1": "1", "90%": "92%" };
+const actualOf = (target: string) => ACTUAL[target] ?? target;
+
 // CBIT: departments assigned + office evidence (9 of 10)
 const cbitAssign: Record<string, string[]> = {
   a1: ["BSIT"], a2: ["BSIT", "MKTG"], a3: ["BSIT"], a4: ["BSIT", "MKTG"], a5: ["BSIT", "MKTG"], a6: ["BSIT", "MKTG"],
@@ -132,9 +155,10 @@ const celsGrades: [number, number, number][] = [[5, 4, 5], [4, 4, 4], [5, 5, 4],
 OPCR.filter((t) => t.office === "CELS").forEach((t, i) => {
   t.evidence = [F(`cels-${t.apcrId}-report.pdf`, T("2027-06-28", "11:00"), "aspe")];
   t.grade = G(...celsGrades[i]);
+  t.actual = actualOf(t.target);
 });
 // CFMS: submitted, waiting for the OVCAA
-OPCR.filter((t) => t.office === "CFMS").forEach((t) => (t.evidence = [F(`cfms-${t.apcrId}-report.pdf`, T("2027-07-05", "15:30"), "arriesgado")]));
+OPCR.filter((t) => t.office === "CFMS").forEach((t) => { t.evidence = [F(`cfms-${t.apcrId}-report.pdf`, T("2027-07-05", "15:30"), "arriesgado")]; t.actual = actualOf(t.target); });
 // CESS: a few files so far
 OPCR.filter((t) => t.office === "CESS").slice(0, 4).forEach((t) => (t.evidence = [F(`cess-${t.apcrId}.pdf`, T("2027-06-20", "09:30"), "emperador")]));
 
@@ -179,8 +203,7 @@ const JUAN = ipcr("juan", "jehanie", juanRows, (t, i) => {
   t.deadline = deadlines[i];
   const files = juanFiles[i];
   if (files) t.evidence = files.map((n) => F(n, T(juanDates[i], "14:15"), "juan"));
-  if (i === 10) { t.noEvidence = true; t.done = true; }   // Attend SPMS orientation: done, no evidence
-  if (i === 12) { t.noEvidence = true; }                   // flag ceremonies: no evidence needed, not marked yet
+  if (i === 10) t.done = true;   // Attend SPMS orientation: marked as done, no file
 });
 
 // Ana Reyes (BSIT): submitted, waiting for the Dean
@@ -278,16 +301,16 @@ const IPCR_FORMS: IpcrForm[] = [
   { ownerId: "ana", status: "submitted", approvedByOme: T("2026-12-18"), submittedAt: T("2027-07-07", "10:05") },
   { ownerId: "liza", status: "graded", approvedByOme: T("2026-12-18"), submittedAt: T("2027-06-29", "16:30"), gradedAt: T("2027-07-05", "15:00"), gradedBy: "coronel", comment: "Good work on internships. Send the accreditation documents earlier next time.", decision: "appealed", decidedAt: T("2027-07-06", "08:40") },
   { ownerId: "mark", status: "graded", approvedByOme: T("2026-12-18"), submittedAt: T("2027-06-28", "11:00"), gradedAt: T("2027-07-06", "16:20"), gradedBy: "coronel", comment: "Strong extension work and complete class records." },
-  { ownerId: "jehanie", status: "open", approvedByOme: T("2026-12-18") },
+  { ownerId: "jehanie", status: "open" }, // not approved by the OME yet
   { ownerId: "mendoza", status: "submitted", approvedByOme: T("2026-12-18"), submittedAt: T("2027-07-06", "13:10") },
   { ownerId: "paolo", status: "submitted", approvedByOme: T("2026-12-17"), submittedAt: T("2027-07-07", "14:11") },
-  { ownerId: "grace", status: "open", approvedByOme: T("2026-12-17") },
+  { ownerId: "grace", status: "open" }, // not approved by the OME yet
   { ownerId: "santiago", status: "graded", approvedByOme: T("2026-12-16"), submittedAt: T("2027-06-28"), gradedAt: T("2027-07-03"), gradedBy: "aspe", comment: "Excellent research output.", decision: "agreed", decidedAt: T("2027-07-04") },
   { ownerId: "ortiz", status: "graded", approvedByOme: T("2026-12-16"), submittedAt: T("2027-06-29"), gradedAt: T("2027-07-03"), gradedBy: "aspe", comment: "Good, steady work.", decision: "agreed", decidedAt: T("2027-07-05") },
   { ownerId: "navarro", status: "graded", approvedByOme: T("2026-12-16"), submittedAt: T("2027-06-30"), gradedAt: T("2027-07-05"), gradedBy: "arriesgado", comment: "Strong teaching record." },
   { ownerId: "flores", status: "submitted", approvedByOme: T("2026-12-16"), submittedAt: T("2027-07-06", "11:30") },
   { ownerId: "torres", status: "graded", approvedByOme: T("2026-12-19"), submittedAt: T("2027-07-01"), gradedAt: T("2027-07-06"), gradedBy: "emperador", comment: "Good work on SALN and classes." },
-  { ownerId: "garcia", status: "open", approvedByOme: T("2026-12-19") },
+  { ownerId: "garcia", status: "open" }, // not approved by the OME yet
 ];
 
 const OPCR_FORMS: OpcrForm[] = [
@@ -295,7 +318,7 @@ const OPCR_FORMS: OpcrForm[] = [
   { office: "CFMS", status: "submitted", approvedByOme: T("2026-12-15"), submittedAt: T("2027-07-06", "15:45") },
   { office: "CELS", status: "graded", approvedByOme: T("2026-12-11"), submittedAt: T("2027-07-02", "14:40"), gradedAt: T("2027-07-05", "15:30"), gradedBy: "aquino", decision: "appealed", decidedAt: T("2027-07-06", "08:55") },
   { office: "CESS", status: "open" },
-  { office: "OHRM", status: "open", approvedByOme: T("2026-12-13") },
+  { office: "OHRM", status: "open" },
 ];
 
 const lizaSaln = LIZA[4].id;
@@ -314,13 +337,22 @@ const APPEALS: Appeal[] = [
   },
 ];
 
+// The ratee has not typed the Actual yet on IPCRs that are still open (the box shows a hint only).
+const OPEN_OWNERS = IPCR_FORMS.filter((f) => f.status === "open").map((f) => f.ownerId);
+IPCR.forEach((t) => { if (OPEN_OWNERS.includes(t.ownerId)) t.actual = ""; });
+// Already-graded forms: the rater's actual is filled in. Forms waiting for a rating show an empty box with a hint.
+const GRADED_OWNERS = IPCR_FORMS.filter((f) => f.status === "graded").map((f) => f.ownerId);
+IPCR.forEach((t) => { if (GRADED_OWNERS.includes(t.ownerId)) t.ratedActual = t.actual; });
+OPCR.forEach((t) => { if (t.office === "CELS") t.ratedActual = t.actual; });
+
 export function seedState(): State {
   return JSON.parse(JSON.stringify({
     users: USERS,
     offices: OFFICES,
     depts: DEPTS,
     apcr: {
-      status: "approved", approvedAt: T("2026-12-02"), tasks: APCR,
+      // Draft: the OME can still add, edit and delete rows, then press "Confirm APCR" to make it final.
+      status: "draft", tasks: APCR,
       competencies: [
         { id: "c1", name: "Teamwork", indicator: "Works well with others to finish shared tasks" },
         { id: "c2", name: "Accountability", indicator: "Delivers on commitments and owns the results" },
@@ -329,12 +361,13 @@ export function seedState(): State {
     opcrTasks: OPCR,
     chairAssign: CHAIR,
     drafts: {},
-    // CBIT (Dean Coronel) and BSIT (Chair Jehanie) have not confirmed their assignments yet, so you can try it.
+    // Not confirmed yet (to try it): APCR (OME), CBIT (Dean Coronel), BSIT (Chair Jehanie).
     locks: {
-      apcr: T("2026-12-05"),
+      // The APCR is still a draft (not assigned yet). OHRM office OPCR is final (example of a confirmed office).
       "opcr|CFMS": T("2026-12-09"), "opcr|CELS": T("2026-12-08"), "opcr|CESS": T("2026-12-10"), "opcr|OHRM": T("2026-12-09"),
       "chair|MKTG": T("2026-12-12"),
     },
+    directory: DIRECTORY,
     ipcrTasks: IPCR,
     ipcrForms: IPCR_FORMS,
     opcrForms: OPCR_FORMS,
