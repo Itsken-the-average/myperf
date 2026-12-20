@@ -145,3 +145,20 @@ You can change it in `src/lib/clock.ts`.
 | Chairperson | `src/pages/chair/` (Monitoring and My IPCR are shared) |
 | Employee | `src/pages/employee/` |
 | OVCAA | `src/pages/ovc/` (Appeals is shared with `head/`) |
+
+
+## Team
+
+| Member | GitHub | Role | What I did |
+|---|---|---|---|
+| Kent T. Baloyos | Itsken-the-average | Developer | Built the MyPerf frontend (React, TypeScript, Vite) with mock data for all 6 user types. Set up Docker, the GitHub Actions CI pipeline and the Vercel deployment. Replaced the code with the new version (PR: feat/myperf-new-version). |
+| Gyan Dave B. Tangapa | tangapagyandave-sudo | Project Manager | Planned the schedule and tasks, checked the screens against the SRS, and added the live Vercel and GitHub links to the README (PR: docs/readme-links-tangapa). |
+| Gervy J. Rosario | gervy121404 | UI/UX Designer, QA / Tester | Tested every page on phone, tablet and desktop, checked the live site (Incognito, page refresh, console), and added this Team section (PR: docs/readme-team-rosario). |
+
+## How we worked
+
+1. Each change is made on its own branch (never directly on `main`).
+2. The branch is pushed and a Pull Request is opened to `main`.
+3. GitHub Actions (CI) checks and builds the code; Vercel posts a Preview link.
+4. When CI is green and the preview works, the Pull Request is merged.
+5. Vercel deploys `main` to the live site automatically.
