@@ -2,10 +2,12 @@ node_modules
 npm-debug.log
 .git
 .gitignore
+.github
 .env
+.env.*
 dist
 build
-.next
+.vercel
 Dockerfile
 docker-compose.yml
 README.md
