@@ -23,8 +23,11 @@ body { background: var(--color-page); color: #0f172a; }
 .sheet .rowno { width: 34px; background: #f1f5f9; color: #64748b; text-align: center; font-weight: 600; }
 .sheet .band td { background: var(--color-band); font-weight: 700; }
 
+.print-only { display: none; }
 @media print {
   .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  @page { margin: 12mm; }
   .print-area { position: static !important; overflow: visible !important; height: auto !important; max-height: none !important; }
   body { background: #fff; }
   aside, header.app-top { display: none !important; }
@@ -39,3 +42,6 @@ body { background: var(--color-page); color: #0f172a; }
 .xl th.xl-row { position: sticky; left: 0; z-index: 1; background: #eef2f7; border: 1px solid #cbd5e1; color: #475569; font-weight: 600; text-align: center; width: 40px; }
 .xl th.xl-corner { left: 0; z-index: 3; }
 @media print { .xl th.xl-col, .xl th.xl-row, .xl th.xl-corner { display: none; } }
+
+/* Keep hidden screen-reader labels inside table headers, so they never widen the page on phones */
+th:has(.sr-only) { position: relative; }

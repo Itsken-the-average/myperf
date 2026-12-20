@@ -1,7 +1,7 @@
 // Shared building blocks: buttons, cards, pills, modal, select, toggle, progress bar…
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { ChevronDown, FileText, Search, X } from "lucide-react";
+import { ChevronDown, FileText, Search, X, AlertTriangle } from "lucide-react";
 import type { FileRef } from "../data/types";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -82,7 +82,8 @@ export function Progress({ pct, showText = true, tone = "blue" }: { pct: number;
   );
 }
 
-export function SearchBox({ value, onChange, placeholder, className = "" }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
+export function SearchBox({ value, onChange, placeholder, className = "", label }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string; label?: string }) {
+  if (label) return <Field label={label} className={className}><SearchBox value={value} onChange={onChange} placeholder={placeholder} /></Field>;
   return (
     <label className={`flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-slate-500 focus-within:border-brand-500 ${className}`}>
       <Search className="h-4 w-4" aria-hidden />
@@ -112,7 +113,7 @@ export function Select({ label, value, onChange, options, className = "" }:
 export function ScoreSelect({ value, onChange, disabled, label }: { value: number | null; onChange: (v: number | null) => void; disabled?: boolean; label: string }) {
   return (
     <select aria-label={label} disabled={disabled} value={value ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
-      className="h-9 w-16 rounded-md border border-slate-300 bg-white px-2 text-sm font-semibold outline-none focus:border-brand-500 disabled:bg-slate-50 disabled:text-slate-500">
+      className="h-9 w-full min-w-12 max-w-16 rounded-md border border-slate-300 bg-white px-1.5 text-sm font-semibold outline-none focus:border-brand-500 disabled:bg-slate-50 disabled:text-slate-500">
       <option value="">—</option>
       {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
     </select>
@@ -131,12 +132,22 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
   );
 }
 
+/** A label on top of any control, the same way Select shows its label, so filter rows line up. */
+export function Field({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <span className="text-xs font-bold text-slate-600">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export function Chips<T extends string>({ items, value, onChange }: { items: { key: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
     <div className="flex flex-wrap gap-2" role="tablist">
       {items.map((it) => (
         <button key={it.key} type="button" role="tab" aria-selected={value === it.key} onClick={() => onChange(it.key)}
-          className={`h-9 rounded-full border px-4 text-[13px] font-semibold ${value === it.key ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}>
+          className={`h-10 rounded-full border px-4 text-[13px] font-semibold ${value === it.key ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}>
           {it.label}
         </button>
       ))}
@@ -157,8 +168,10 @@ export function Tabs<T extends string>({ items, value, onChange }: { items: { ke
   );
 }
 
-export function Modal({ open, onClose, title, sub, children, footer, width = 600 }:
-  { open: boolean; onClose: () => void; title: string; sub?: ReactNode; children: ReactNode; footer?: ReactNode; width?: number }) {
+export function Modal({ open, onClose, title, sub, children, footer, width = 600, center, tone = "info" }:
+  { open: boolean; onClose: () => void; title: string; sub?: ReactNode; children: ReactNode; footer?: ReactNode; width?: number;
+    /** Warning / confirm style: in the middle of the screen, icon on top, text and buttons centered. */
+    center?: boolean; tone?: "info" | "danger" }) {
   useEffect(() => {
     if (!open) return;
     const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -166,6 +179,21 @@ export function Modal({ open, onClose, title, sub, children, footer, width = 600
     return () => window.removeEventListener("keydown", h);
   }, [open, onClose]);
   if (!open) return null;
+  if (center) return (
+    <div className="no-print fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/45 px-4 py-8" onMouseDown={onClose}>
+      <div role="alertdialog" aria-modal="true" aria-label={title} className="relative w-full rounded-2xl bg-white px-6 pb-6 pt-7 text-center shadow-2xl" style={{ maxWidth: Math.min(width, 440) }}
+        onMouseDown={(e) => e.stopPropagation()}>
+        <button type="button" aria-label="Close" onClick={onClose} className="absolute right-3 top-3 rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button>
+        <div className={`mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full ${tone === "danger" ? "bg-red-50 text-red-600" : "bg-brand-50 text-brand-600"}`}>
+          <AlertTriangle className="h-6 w-6" aria-hidden />
+        </div>
+        <h2 className="text-lg font-bold">{title}</h2>
+        {sub && <p className="mt-1 text-[13px] text-slate-500">{sub}</p>}
+        <div className="mt-3 flex flex-col items-center gap-3 text-sm text-slate-600 [&_*]:text-center">{children}</div>
+        {footer && <div className="mt-6 flex justify-center gap-3 [&>button]:min-w-[120px]">{footer}</div>}
+      </div>
+    </div>
+  );
   return (
     <div className="no-print fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/45 px-4 py-12" onMouseDown={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} className="w-full rounded-2xl bg-white shadow-2xl" style={{ maxWidth: width }}

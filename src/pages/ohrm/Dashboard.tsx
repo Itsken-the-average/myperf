@@ -3,7 +3,7 @@ import { useStore } from "../../store/Store";
 import { ipcrFormOf, opcrFormOf } from "../../store/selectors";
 import { remindOffice } from "../../store/actions";
 import { fmtDate, fmtDateTime, greeting } from "../../lib/format";
-import { Button, Card, CardTitle, PageHeader, Pill, Progress, Stat, TableWrap, td, th } from "../../components/ui";
+import { Button, Card, CardTitle, PageHeader, Pill, Progress, Stat, TableWrap, td, th, Cols } from "../../components/ui";
 import { officeRows, opcrPill } from "./common";
 
 export default function OhrmDashboard() {
@@ -34,8 +34,9 @@ export default function OhrmDashboard() {
           <Card>
             <CardTitle right={<Link to="/ohrm/submissions" className="text-[13px] font-semibold text-brand-600 hover:underline">Open submissions</Link>}>Offices</CardTitle>
             <TableWrap>
-              <table className="w-full min-w-[520px]">
-                <thead><tr><th className={th}>Office</th><th className={th}>Office OPCR</th><th className={th}>IPCRs</th><th className={`${th} w-[40%]`}>IPCR progress</th></tr></thead>
+              <table className="w-full min-w-[520px] table-fixed">
+                <Cols w={[16, 22, 16, 46]} />
+                <thead><tr><th className={th}>Office</th><th className={th}>Office OPCR</th><th className={th}>IPCRs</th><th className={th}>IPCR progress</th></tr></thead>
                 <tbody>
                   {rows.map((r) => {
                     const p = opcrPill(r.opcr.status);

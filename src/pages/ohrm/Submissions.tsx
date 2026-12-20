@@ -4,7 +4,7 @@ import { useStore } from "../../store/Store";
 import { ipcrFormOf, ipcrTasksOf, nameOf, opcrTasksOf, peopleOf, progressOf, userById } from "../../store/selectors";
 import { IpcrViewModal } from "../../components/IpcrViewModal";
 import { fmtDateTime } from "../../lib/format";
-import { Chips, PageHeader, Pill, Progress, SearchBox, Select, TableWrap, td, th } from "../../components/ui";
+import { Chips, PageHeader, Pill, Progress, SearchBox, Select, TableWrap, td, th, Cols, Field } from "../../components/ui";
 import { officeRows, opcrPill } from "./common";
 
 export default function Submissions() {
@@ -41,8 +41,9 @@ export default function Submissions() {
       <PageHeader title="Submissions" sub="Final OPCRs and IPCRs with evidence · 1st Half 2027 (January to June)" />
       <h2 className="mb-2 text-[15px] font-bold">Monitoring summary</h2>
       <TableWrap className="mb-7">
-        <table className="w-full min-w-[640px]">
-          <thead><tr><th className={`${th} w-10`} /><th className={th}>Office</th><th className={th}>Office OPCR</th><th className={th}>IPCRs submitted</th><th className={`${th} w-[40%]`}>IPCR progress</th></tr></thead>
+        <table className="w-full min-w-[640px] table-fixed">
+          <Cols w={[6, 14, 18, 18, 44]} />
+          <thead><tr><th className={th}><span className="sr-only">Show list</span></th><th className={th}>Office</th><th className={th}>Office OPCR</th><th className={th}>IPCRs submitted</th><th className={th}>IPCR progress</th></tr></thead>
           <tbody>
             {rows.map((r) => {
               const p = opcrPill(r.opcr.status);
@@ -99,16 +100,17 @@ export default function Submissions() {
       </TableWrap>
       <h2 className="mb-3 text-[15px] font-bold">Final, with evidence, not graded yet</h2>
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <Chips value={kind} onChange={setKind} items={[
+        <Field label="Form"><Chips value={kind} onChange={setKind} items={[
           { key: "all", label: `All (${waiting.length})` },
           { key: "opcr", label: `OPCR (${waiting.filter((w) => w.form === "OPCR").length})` },
           { key: "ipcr", label: `IPCR (${waiting.filter((w) => w.form === "IPCR").length})` },
-        ]} />
+        ]} /></Field>
         <Select label="Office" value={office} onChange={setOffice} className="w-44" options={[{ value: "all", label: "All offices" }, ...state.offices.map((o) => ({ value: o.code, label: o.code }))]} />
-        <SearchBox value={q} onChange={setQ} placeholder="Search name or office" className="w-64" />
+        <SearchBox label="Search" value={q} onChange={setQ} placeholder="Name or office" className="w-64" />
       </div>
       <TableWrap>
-        <table className="w-full min-w-[760px]">
+        <table className="w-full min-w-[760px] table-fixed">
+          <Cols w={[10, 18, 9, 14, 22, 27]} />
           <thead><tr><th className={th}>Office</th><th className={th}>Employee</th><th className={th}>Form</th><th className={th}>Evidence</th><th className={th}>Submitted on</th><th className={th}>Status</th></tr></thead>
           <tbody>
             {shown.map((w, i) => (

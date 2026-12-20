@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useStore } from "../../store/Store";
 import { saveDeadline } from "../../store/actions";
 import { fmtDate } from "../../lib/format";
-import { Button, Card, CardTitle, PageHeader, TableWrap, Toggle, td, th } from "../../components/ui";
+import { Button, Card, CardTitle, PageHeader, TableWrap, Toggle, td, th, Cols } from "../../components/ui";
 
 type Key = "ipcr" | "opcr" | "ratings";
 const ROWS: { key: Key; label: string; who: string }[] = [
@@ -43,7 +43,8 @@ export default function Deadlines() {
       </div>
       <h2 className="mb-2 text-[15px] font-bold">Submission deadlines</h2>
       <TableWrap className="mb-6">
-        <table className="w-full min-w-[720px]">
+        <table className="w-full min-w-[720px] table-fixed">
+          <Cols w={[24, 24, 20, 32]} />
           <thead><tr><th className={th}>Submission</th><th className={th}>Who submits</th><th className={th}>Deadline</th><th className={th}>Reminder</th></tr></thead>
           <tbody>
             {ROWS.map((r) => (

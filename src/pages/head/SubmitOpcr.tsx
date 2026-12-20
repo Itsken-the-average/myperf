@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Link2, Upload, X } from "lucide-react";
 import { useMe, useStore } from "../../store/Store";
-import { agreeOpcr, attachOpcrEvidence, fileAppeal, removeOpcrEvidence, submitOpcr } from "../../store/actions";
+import { agreeOpcr, attachOpcrEvidence, fileAppeal, removeOpcrEvidence, submitOpcr, setOpcrActual } from "../../store/actions";
 import { checkerOf, nameOf, officeByCode, opcrFormOf, opcrTasksOf } from "../../store/selectors";
 import type { FileRef, OpcrTask } from "../../data/types";
 import { nowISO } from "../../lib/clock";
@@ -56,7 +56,7 @@ export default function SubmitOpcr() {
       <TableWrap className="print-area mb-4 overflow-visible">
         <table className="w-full min-w-[900px]">
           <thead><tr>
-            <th className={`${th} w-[30%]`}>OPCR task</th><th className={th}>Measure</th><th className={th}>Target</th>
+            <th className={`${th} w-[28%]`}>OPCR task</th><th className={th}>Measure</th><th className={th}>Target</th><th className={th}>Actual</th>
             {graded ? <><th className={th}>Q</th><th className={th}>E</th><th className={th}>T</th><th className={th}>A</th><th className={th}>Score</th></> : <th className={th}>Evidence</th>}
             {open && <th className={`${th} w-16`} />}
           </tr></thead>
@@ -66,6 +66,11 @@ export default function SubmitOpcr() {
                 <td className={td}><div className="font-semibold">{t.task}</div><div className="text-xs text-slate-500">{t.section} · {t.weight}%</div></td>
                 <td className={td}>{t.measure}</td>
                 <td className={`${td} font-bold`}>{t.target}</td>
+                <td className={td}>
+                  {open ? <input aria-label={`Actual for ${t.task}`} value={t.actual ?? ""} onChange={(e) => update((d) => setOpcrActual(d, t.id, e.target.value))} placeholder="Enter actual"
+                    className="h-9 w-full max-w-[110px] rounded-md border border-slate-300 px-2 text-[13px] outline-none placeholder:text-slate-400 focus:border-brand-500" />
+                    : t.actual || <span className="text-xs text-slate-400">Not given</span>}
+                </td>
                 {graded ? <>
                   <td className={td}>{t.grade.q ?? "—"}</td><td className={td}>{t.grade.e ?? "—"}</td><td className={td}>{t.grade.t ?? "—"}</td>
                   <td className={td}>{f2(avgOf(t.grade))}</td><td className={`${td} font-bold`}>{f2(scoreOf(t.grade, t.weight))}</td>
@@ -95,7 +100,7 @@ export default function SubmitOpcr() {
               </tr>
             ))}
           </tbody>
-          {graded && <tfoot><tr className="bg-slate-50 font-bold"><td className={td}>Final OPCR rating</td><td className={td} colSpan={6}>{adjectival(total)}</td><td className={td}>{f2(total)}</td></tr></tfoot>}
+          {graded && <tfoot><tr className="bg-slate-50 font-bold"><td className={td}>Final OPCR rating</td><td className={td} colSpan={7}>{adjectival(total)}</td><td className={td}>{f2(total)}</td></tr></tfoot>}
         </table>
       </TableWrap>
       <input ref={fileInput} type="file" multiple accept="image/*,application/pdf" className="hidden"

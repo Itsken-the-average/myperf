@@ -5,6 +5,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useStore } from "../store/Store";
 import { homeOf } from "../components/Layout";
 import { LogoMark } from "../components/Logo";
+import { ForgotPassword } from "../components/ForgotPassword";
 
 export default function Login() {
   const { user, login } = useStore();
@@ -36,7 +37,7 @@ export default function Login() {
     `h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 ${bad ? "border-red-400" : "border-slate-200"}`;
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-gradient-to-b from-[#2072ea] to-[#1e3a7a] px-4 py-10">
+    <div className="flex min-h-full items-center justify-center bg-[#191970] bg-[url(/login-bg.svg)] bg-cover bg-center px-4 py-10">
       <form onSubmit={submit} noValidate autoComplete="off" className="w-full max-w-[344px] rounded-2xl bg-white px-6 py-6 shadow-2xl">
         <div className="mb-6 flex flex-col items-center text-center">
           <LogoMark size={68} />
@@ -67,10 +68,9 @@ export default function Login() {
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-3.5 w-3.5 accent-brand-600" />
             Remember me
           </label>
-          <button type="button" onClick={() => setForgot((f) => !f)} className="text-xs font-medium text-brand-600 hover:underline">Forgot password?</button>
+          <button type="button" onClick={() => setForgot(true)} className="text-xs font-medium text-brand-600 hover:underline">Forgot password?</button>
         </div>
 
-        {forgot && <p className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-700">Ask the OHRM to reset your password.</p>}
         {err && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700" role="alert">{err}</p>}
 
         <button type="submit" className="h-10 w-full rounded-lg bg-brand-600 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
@@ -79,6 +79,7 @@ export default function Login() {
 
         <div className="mt-5 border-t border-slate-200 pt-4 text-[11px] text-slate-500">Trouble signing in? Contact your campus ICT support.</div>
       </form>
+      {forgot && <ForgotPassword onClose={() => setForgot(false)} onDone={(empId) => { setForgot(false); setId(empId); setPw(""); setArmed(true); }} />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // Builds the IPCR, OPCR and APCR in the layout of the MSUN template (MSUN-SPMS-4.xlsx,
 // sheets IPCRF and OPCRF). Used by the Excel view and the .xlsx download.
-import { SECTIONS, type State } from "../data/types";
+import { SECTIONS, type ApcrDoc, type State } from "../data/types";
 import { adjectival, avgOf, f2, isGraded, scoreOf, totalOf } from "./rating";
 import { fmtDate } from "./format";
 import { merge, newGrid, put, height, type Cell, type Grid } from "./sheet";
@@ -8,6 +8,7 @@ import { deptByCode, ipcrFormOf, ipcrTasksOf, nameOf, officeByCode, opcrFormOf, 
 
 const PERIOD = "January to June 2027";
 const CHANCELLOR = "ELNOR C. ROA, Ph.D.";
+export const CHANCELLOR_NAME = CHANCELLOR;
 const YELLOW = "FFFF00";
 const RATING_IPCR = "8EAADB";
 const RATING_OPCR = "9CC2E5";
@@ -86,14 +87,14 @@ export function ipcrGrid(s: State, ownerId: string, ratings: boolean): Grid {
     for (const t of tasks.filter((x) => x.section === sec.key)) {
       put(g, r, 2, B(t.task)); put(g, r, 3, B(t.pap)); put(g, r, 4, B(t.measure));
       merge(g, r, 5, r, 6, B(t.target, { align: "center" }));
-      merge(g, r, 7, r, 8, B(t.actual, { align: "center" }));
+      merge(g, r, 7, r, 8, B(t.ratedActual || t.actual, { align: "center" }));
       put(g, r, 9, B(`${t.weight}%`, { align: "center" }));
       put(g, r, 10, B(ratings ? t.grade.q ?? "" : "", { align: "center" }));
       put(g, r, 11, B(ratings ? t.grade.e ?? "" : "", { align: "center" }));
       put(g, r, 12, B(ratings ? t.grade.t ?? "" : "", { align: "center" }));
       put(g, r, 13, B(ratings ? (avgOf(t.grade) == null ? "" : f2(avgOf(t.grade))) : "", { align: "center" }));
       put(g, r, 14, B(ratings ? (scoreOf(t.grade, t.weight) == null ? "" : f2(scoreOf(t.grade, t.weight))) : "", { align: "center" }));
-      put(g, r, 15, B(t.noEvidence && t.evidence.length === 0 ? "No evidence needed" : "", { size: 9 }));
+      put(g, r, 15, B(t.done && t.evidence.length === 0 ? "Done, no file" : "", { size: 9 }));
       r++;
     }
   }
@@ -218,7 +219,7 @@ export function opcrGrid(s: State, officeCode: string, ratings: boolean): Grid {
   const who = (ids: string[]) => ids.map((x) => (office.kind === "college" ? deptByCode(s, x)?.code ?? x : nameOf(s, x))).join(", ");
   const rows: Row[] = tasks.map((t) => ({
     section: t.section, task: t.task, pap: s.apcr.tasks.find((a) => a.id === t.apcrId)?.pap ?? "", measure: t.measure, target: t.target,
-    actual: t.evidence.length ? `${t.evidence.length} evidence file(s)` : "", who: who(t.assignees), weight: `${t.weight}%`,
+    actual: t.ratedActual || t.actual || "", who: who(t.assignees), weight: `${t.weight}%`,
     q: ratings ? t.grade.q ?? "" : "", e: ratings ? t.grade.e ?? "" : "", t: ratings ? t.grade.t ?? "" : "",
     a: ratings && avgOf(t.grade) != null ? f2(avgOf(t.grade)) : "", score: ratings && scoreOf(t.grade, t.weight) != null ? f2(scoreOf(t.grade, t.weight)) : "", remarks: "",
   }));
@@ -231,23 +232,82 @@ export function opcrGrid(s: State, officeCode: string, ratings: boolean): Grid {
   return g;
 }
 
-export function apcrGrid(s: State): Grid {
+export function apcrGrid(s: State, doc: ApcrDoc = s.apcr): Grid {
   const ome = s.users.find((u) => u.role === "ome");
-  const rows: Row[] = s.apcr.tasks.map((t) => ({
+  const rows: Row[] = doc.tasks.map((t) => ({
     section: t.section, task: t.mfo, pap: t.pap, measure: t.measure, target: t.target, actual: "", who: t.divisions.join(", "),
     weight: "", q: "", e: "", t: "", a: "", score: "", remarks: "",
   }));
   const g = newGrid("APCR", APCR_CODE, OPCR_WIDTHS);
   let r = opcrLayout(g, "AGENCY PERFORMANCE COMMITMENT AND REVIEW (APCR)",
-    `MINDANAO STATE UNIVERSITY AT NAAWAN commits to deliver and agree to be rated on the attainment of the following targets in accordance with the indicated measures for the period ${PERIOD}.`,
-    ome?.name ?? "", "Director, Office of Monitoring and Evaluation", d(s.apcr.approvedAt), rows, null, "");
+    `MINDANAO STATE UNIVERSITY AT NAAWAN commits to deliver and agree to be rated on the attainment of the following targets in accordance with the indicated measures for the period ${doc.period ?? PERIOD}.`,
+    ome?.name ?? "", "Director, Office of Monitoring and Evaluation", d(doc.approvedAt), rows, null, "");
   merge(g, r, 2, r, 14, { v: "IV. COMPETENCIES", bold: true, fill: YELLOW, border: true });
   r++;
   merge(g, r, 2, r, 3, H("Competency")); merge(g, r, 4, r, 14, H("Behavioral indicator"));
   r++;
-  for (const c of s.apcr.competencies) {
+  for (const c of doc.competencies) {
     merge(g, r, 2, r, 3, B(c.name)); merge(g, r, 4, r, 14, B(c.indicator));
     r++;
   }
+  return g;
+}
+
+// ------------------------------------------------------------------ Top performers report (OHRM Reports)
+export interface ReportRow { rank: number; name: string; position: string; unit: string; rating: number; adj: string }
+export interface ReportData {
+  period: string; office: string; type: string; generated: string;
+  rows: ReportRow[]; breakdown: [string, number][]; offices: { code: string; name: string; rating: string; adj: string }[];
+  preparedBy: string;
+}
+export const REPORT_CODE = "MSUN-OHRM-RPT-01-2027-REV00";
+
+/** Same arrangement as the printed report: heading, filters, top performers, rating breakdown, top offices, signatures. */
+export function reportGrid(r: ReportData): Grid {
+  const g = newGrid("Top performers", REPORT_CODE, [2.4, 8, 30, 18, 22, 12, 22]);
+  const L = 7;
+  merge(g, 1, 2, 1, L, { v: g.code, bold: true, align: "right", size: 9 });
+  merge(g, 2, 2, 2, L, { v: "Mindanao State University at Naawan", bold: true, align: "center", size: 12 });
+  merge(g, 3, 2, 3, L, { v: "9023 Naawan, Misamis Oriental", align: "center" });
+  merge(g, 4, 2, 4, L, { v: "Office of Human Resource Management", align: "center" });
+  merge(g, 6, 2, 6, L, { v: "TOP PERFORMERS REPORT (IPCR)", bold: true, align: "center", size: 12 });
+  merge(g, 7, 2, 7, L, { v: `Rating period: ${r.period}   ·   Office: ${r.office}   ·   Employees: ${r.type}`, align: "center", size: 10 });
+  let row = 9;
+  ["Rank", "Name of Employee", "Position", "Office / Department", "Final Rating", "Adjectival Rating"].forEach((h, i) => put(g, row, i + 2, H(h, { fill: "D9E2F3" })));
+  row++;
+  for (const x of r.rows) {
+    put(g, row, 2, B(x.rank, { align: "center", bold: x.rank <= 3 }));
+    put(g, row, 3, B(x.name, { bold: x.rank <= 3 }));
+    put(g, row, 4, B(x.position));
+    put(g, row, 5, B(x.unit));
+    put(g, row, 6, B(f2(x.rating), { align: "center", bold: true }));
+    put(g, row, 7, B(x.adj, { align: "center" }));
+    row++;
+  }
+  if (!r.rows.length) { merge(g, row, 2, row, L, B("No graded IPCRs yet.", { align: "center", italic: true })); row++; }
+  row++;
+  merge(g, row, 2, row, 4, { v: "RATING BREAKDOWN", bold: true });
+  merge(g, row, 5, row, L, { v: "TOP OFFICES (OPCR)", bold: true });
+  row++;
+  merge(g, row, 2, row, 3, H("Adjectival rating", { fill: "D9E2F3" })); put(g, row, 4, H("No. of employees", { fill: "D9E2F3" }));
+  put(g, row, 5, H("Office", { fill: "D9E2F3" })); put(g, row, 6, H("Rating", { fill: "D9E2F3" })); put(g, row, 7, H("Adjectival", { fill: "D9E2F3" }));
+  row++;
+  const n = Math.max(r.breakdown.length, r.offices.length);
+  for (let i = 0; i < n; i++) {
+    const b = r.breakdown[i], o = r.offices[i];
+    if (b) { merge(g, row, 2, row, 3, B(b[0])); put(g, row, 4, B(b[1], { align: "center" })); }
+    if (o) { put(g, row, 5, B(o.code)); put(g, row, 6, B(o.rating, { align: "center" })); put(g, row, 7, B(o.adj, { align: "center" })); }
+    row++;
+  }
+  row += 2;
+  merge(g, row, 2, row, 4, "Prepared by:"); merge(g, row, 5, row, L, "Noted by:");
+  row += 2;
+  merge(g, row, 2, row, 4, { v: r.preparedBy.toUpperCase(), bold: true, underline: true, align: "center" });
+  merge(g, row, 5, row, L, { v: CHANCELLOR, bold: true, underline: true, align: "center" });
+  row++;
+  merge(g, row, 2, row, 4, { v: "Head, OHRM", align: "center", size: 9 });
+  merge(g, row, 5, row, L, { v: "Chancellor II", align: "center", size: 9 });
+  row += 2;
+  merge(g, row, 2, row, L, { v: `Generated by MyPerf on ${r.generated}`, italic: true, size: 9 });
   return g;
 }

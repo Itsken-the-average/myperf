@@ -2,7 +2,7 @@
 // Evidence is allowed only after the IPCR is approved (Final). MyPerf saves the upload time.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ClipboardList, Upload } from "lucide-react";
+import { Check, CheckCircle2, ClipboardList, Paperclip, Undo2, Upload } from "lucide-react";
 import { useMe, useStore } from "../../store/Store";
 import { addEvidence, removeEvidence, setActual, setDoneNoEvidence, submitIpcr } from "../../store/actions";
 import { ipcrFormOf, ipcrTasksOf, isDone, nameOf, officeByCode, raterOf } from "../../store/selectors";
@@ -11,7 +11,7 @@ import { daysLeft, fmtDate, fmtDateTime } from "../../lib/format";
 import { adjectival, avgOf, f2, isGraded, totalOf } from "../../lib/rating";
 import { ipcrGrid, ipcrFile } from "../../lib/forms";
 import { downloadXlsx } from "../../lib/sheet";
-import { Button, Card, Cols, Empty, PageHeader, Pill, Steps, TableWrap, td, th } from "../../components/ui";
+import { Button, Card, Cols, Empty, Menu, MenuItem, PageHeader, Pill, Steps, TableWrap, td, th } from "../../components/ui";
 import { EvidenceButton } from "../../components/EvidenceButton";
 import { PrintMenu, ViewSwitch } from "../../components/FormTools";
 import { SheetView } from "../../components/SheetView";
@@ -76,25 +76,31 @@ export default function MyIpcr() {
                           <td className={td}>{t.measure}</td>
                           <td className={`${td} font-bold`}>{t.target}</td>
                           <td className={td}>
-                            {open ? <input aria-label={`Actual for ${t.task}`} value={t.actual} onChange={(e) => update((d) => setActual(d, t.id, e.target.value))} placeholder="—"
-                              className="h-9 w-20 rounded-md border border-slate-300 px-2 text-[13px] outline-none focus:border-brand-500" /> : t.actual || "—"}
+                            {open ? <input aria-label={`Actual for ${t.task}`} value={t.actual} onChange={(e) => update((d) => setActual(d, t.id, e.target.value))} placeholder="Enter actual"
+                              className="h-9 w-full max-w-[110px] rounded-md border border-slate-300 px-2 text-[13px] outline-none placeholder:text-slate-400 focus:border-brand-500" /> : t.actual || "—"}
                           </td>
                           <td className={td}>{t.weight}%</td>
                           <td className={td}>
                             <div className="flex items-center gap-1.5">
-                              {open && !t.noEvidence && (
-                                <button type="button" disabled={!approved} aria-label={`Upload evidence for ${t.task}`} onClick={() => setUploadTask(t)}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-300 hover:bg-slate-50 disabled:opacity-40"><Upload className="h-4 w-4" /></button>
+                              {/* Like Google Classroom: one button, then pick "Upload file" or "Mark as done" (no file needed). */}
+                              {open && (
+                                <Menu align="left" button={(isOpen, toggle) => (
+                                  <button type="button" disabled={!approved} onClick={toggle} aria-haspopup="menu" aria-expanded={isOpen} aria-label={`Add work for ${t.task}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md border hover:bg-slate-50 disabled:opacity-40 ${isOpen ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-300"}`}>
+                                    <Upload className="h-4 w-4" /></button>
+                                )}>
+                                  {(close) => <>
+                                    <MenuItem icon={<Paperclip className="h-4 w-4" />} title="Upload file" sub="Attach the evidence, then submit" onClick={() => { close(); setUploadTask(t); }} />
+                                    {t.done
+                                      ? <MenuItem icon={<Undo2 className="h-4 w-4" />} title="Unmark as done" onClick={() => { close(); update((d) => setDoneNoEvidence(d, t.id, false)); }} />
+                                      : <MenuItem icon={<CheckCircle2 className="h-4 w-4" />} title="Mark as done" sub="No file needed" onClick={() => { close(); update((d) => setDoneNoEvidence(d, t.id, true)); }} />}
+                                  </>}
+                                </Menu>
                               )}
                               {t.evidence.length > 0 && <EvidenceButton files={t.evidence} onOpen={(f) => setPreview({ file: f, deadline: t.deadline })}
                                 onRemove={open ? (f) => update((d) => removeEvidence(d, t.id, f.id)) : undefined} />}
-                              {t.noEvidence && (open ? (
-                                <button type="button" disabled={!approved} onClick={() => update((d) => setDoneNoEvidence(d, t.id, !t.done))} aria-pressed={t.done} title="This task does not need a file"
-                                  className={`inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs font-semibold ${t.done ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-slate-300 text-slate-600 hover:bg-slate-50"}`}>
-                                  {t.done && <Check className="h-3.5 w-3.5" />} {t.done ? "Done" : "Mark as done"}
-                                </button>
-                              ) : <Pill tone="green">Done</Pill>)}
-                              {!t.noEvidence && t.evidence.length === 0 && !open && <span className="text-xs text-slate-500">None</span>}
+                              {t.done && t.evidence.length === 0 && <Pill tone="green"><Check className="mr-0.5 inline h-3 w-3" />Done</Pill>}
+                              {!isDone(t) && !open && <span className="text-xs text-slate-500">None</span>}
                             </div>
                           </td>
                           {showGrades && <>

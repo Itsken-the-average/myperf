@@ -3,8 +3,7 @@ import { useState, type ReactNode } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   BarChart3, Bell, CalendarClock, ChevronsUpDown, ClipboardCheck, ClipboardList, FileSpreadsheet, FileText, Inbox,
-  LayoutDashboard, ListChecks, LogOut, Menu as MenuIcon, Network, RotateCcw, Scale, Send, Star, Users, X,
-} from "lucide-react";
+  LayoutDashboard, ListChecks, LogOut, Menu as MenuIcon, Network, RotateCcw, Scale, Send, Star, Users, X, UserPlus, UserCircle } from "lucide-react";
 import type { Role } from "../data/types";
 import { useMe, useStore } from "../store/Store";
 import { unreadCount } from "../store/selectors";
@@ -21,6 +20,7 @@ export const MENUS: Record<Role, Item[]> = {
     { label: "Submissions", to: "/ohrm/submissions", icon: Inbox },
     { label: "Reports", to: "/ohrm/reports", icon: BarChart3 },
     { label: "Appeals", to: "/ohrm/appeals", icon: Scale },
+    { label: "Add account", to: "/ohrm/accounts", icon: UserPlus },
   ],
   ome: [
     { label: "Create APCR", to: "/ome/apcr", icon: FileText },
@@ -73,7 +73,7 @@ function NavItem({ item, badge, onClick }: { item: Item; badge?: number; onClick
 
 function ProfileCard() {
   const me = useMe();
-  const { logout, resetDemo } = useStore();
+  const { logout } = useStore();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -82,8 +82,8 @@ function ProfileCard() {
     <div className="relative" ref={ref}>
       {open && (
         <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl" role="menu">
-          <button type="button" onClick={() => { setOpen(false); resetDemo(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50">
-            <RotateCcw className="h-4 w-4" /> Reset sample data
+          <button type="button" onClick={() => { setOpen(false); nav(`/${me.role}/profile`); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50">
+            <UserCircle className="h-4 w-4" /> My profile
           </button>
           <button type="button" onClick={() => { setOpen(false); setConfirm(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-red-700 hover:bg-red-50">
             <LogOut className="h-4 w-4" /> Log out
@@ -99,9 +99,9 @@ function ProfileCard() {
         </span>
         <ChevronsUpDown className="h-4 w-4 text-slate-400" />
       </button>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Log out" width={420}
-        footer={<><Button onClick={() => setConfirm(false)}>No</Button><Button variant="primary" onClick={() => { logout(); nav("/login"); }}>Yes, log out</Button></>}>
-        <p className="text-sm">Are you sure you want to log out?</p>
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="Log out?" width={420} center tone="danger"
+        footer={<><Button onClick={() => setConfirm(false)}>Cancel</Button><Button variant="danger" onClick={() => { logout(); nav("/login"); }}>Log out</Button></>}>
+        <p>You will need your employee ID and password to log in again.</p>
       </Modal>
     </div>
   );

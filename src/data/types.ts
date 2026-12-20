@@ -19,7 +19,11 @@ export interface User {
   office?: string;     // office code, e.g. "CBIT"
   dept?: string;       // department code, e.g. "BSIT"
   position: string;    // e.g. "Faculty"
+  email?: string;      // campus email, ends with @msunaawan.edu.ph (for password reset codes)
 }
+
+/** An employee in the campus HR list. OHRM finds them by employee ID to make a MyPerf account. */
+export interface DirEntry { empId: string; name: string; position: string; office: string; dept?: string; email: string }
 
 export interface Office {
   code: string;
@@ -78,6 +82,8 @@ export interface OpcrTask {
   weight: number;      // percent
   assignees: string[]; // college: department codes; office: staff user ids
   evidence: FileRef[]; // own uploads + files attached from employees' IPCRs
+  actual?: string;     // actual accomplishment, typed by the Dean / Head (the ratee of the OPCR)
+  ratedActual?: string; // actual entered by the OVCAA when rating (checked against the evidence)
   grade: Grade;        // given by the OVCAA
 }
 
@@ -91,6 +97,7 @@ export interface IpcrTask {
   measure: string;
   target: string;
   actual: string;
+  ratedActual?: string; // actual entered by the Dean / Head when rating (checked against the evidence)
   deadline: string;
   weight: number;
   fromId: string;        // who sent the task (chairperson or head)
@@ -172,18 +179,26 @@ export interface Deadlines {
   lateWithReason: boolean;
 }
 
+export interface ApcrDoc { status: "draft" | "submitted" | "approved"; approvedAt?: string; period?: string; tasks: ApcrTask[]; competencies: Competency[] }
+
 export interface TemplateFile {
   file?: string;
   size?: string;
   uploadedAt?: string;
   released?: string;
+  prev?: { file?: string; size?: string; uploadedAt?: string }; // the file before the last upload (for Cancel)
+  sheets?: string[];   // sheet names found in the file
+  check?: "ok" | "missing" | "unknown"; // template check result
+  missing?: string[];  // required sheets not found
 }
 
 export interface State {
   users: User[];
   offices: Office[];
   depts: Dept[];
-  apcr: { status: "draft" | "submitted" | "approved"; approvedAt?: string; tasks: ApcrTask[]; competencies: Competency[] };
+  apcr: ApcrDoc;
+  // A new APCR the OME is making for the next period (starts with one empty row per section)
+  apcrNext?: ApcrDoc;
   opcrTasks: OpcrTask[];
   chairAssign: Record<string, string[]>; // key `${opcrTaskId}|${dept}` -> faculty user ids
   // Assigning is saved as a draft first. Nothing is sent until it is confirmed.
@@ -199,4 +214,5 @@ export interface State {
   activity: Activity[];
   deadlines: Deadlines;
   templates: { opcr: TemplateFile; ipcr: TemplateFile };
+  directory: DirEntry[];
 }

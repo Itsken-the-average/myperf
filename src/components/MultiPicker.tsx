@@ -6,8 +6,10 @@ import { Button, useOutside } from "./ui";
 
 export interface PickOption { value: string; label: string; sub?: string }
 
-export function MultiPicker({ options, value, onChange, placeholder = "Not assigned", searchPlaceholder = "Search", allLabel = "All", disabled, width = 260 }:
-  { options: PickOption[]; value: string[]; onChange: (v: string[]) => void; placeholder?: string; searchPlaceholder?: string; allLabel?: string; disabled?: boolean; width?: number | string }) {
+export function MultiPicker({ options, value, onChange, placeholder = "Not assigned", searchPlaceholder = "Search", allLabel = "All", disabled, width = 260, summary }:
+  { options: PickOption[]; value: string[]; onChange: (v: string[]) => void; placeholder?: string; searchPlaceholder?: string; allLabel?: string; disabled?: boolean; width?: number | string;
+    /** Short text for the closed box when something is picked (e.g. "4 departments"). Open the dropdown to see the list. */
+    summary?: (count: number) => string }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
   const [q, setQ] = useState("");
@@ -17,6 +19,7 @@ export function MultiPicker({ options, value, onChange, placeholder = "Not assig
   const shown = useMemo(() => options.filter((o) => (o.label + " " + (o.sub ?? "")).toLowerCase().includes(q.toLowerCase())), [options, q]);
   const all = options.length > 0 && draft.length === options.length;
   const label = value.length === 0 ? placeholder
+    : summary ? summary(value.length)
     : value.length === options.length && options.length > 1 ? `${allLabel} (${value.length})`
     : value.length === 1 ? options.find((o) => o.value === value[0])?.label ?? "1 selected"
     : (() => { const j = value.map((v) => options.find((o) => o.value === v)?.label ?? v).join(", "); return j.length <= 26 ? j : `${value.length} selected`; })();

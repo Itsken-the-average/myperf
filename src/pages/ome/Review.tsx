@@ -53,7 +53,7 @@ export default function Review() {
       </div>
       <TableWrap>
         <table className="w-full min-w-[720px]">
-          <thead><tr><th className={`${th} w-10`} /><th className={th}>{tab === "opcr" ? "Office" : "Employee"}</th><th className={th}>{tab === "opcr" ? "Head" : "Office"}</th><th className={th}>Tasks</th><th className={th}>Status</th><th className={th}>Actions</th></tr></thead>
+          <thead><tr><th className={`${th} w-10`} /><th className={th}>{tab === "opcr" ? "Office" : "Employee"}</th><th className={th}>{tab === "opcr" ? "Head" : "Office"}</th><th className={th}>Tasks</th>{!allOn && <th className={th}>Status</th>}<th className={th}>Actions</th></tr></thead>
           <tbody>
             {rows.map((r: any) => {
               const approved = !!r.form.approvedByOme;
@@ -64,7 +64,8 @@ export default function Review() {
                   <td className={`${td} font-bold`}>{tab === "opcr" ? r.office.code : r.p.name}</td>
                   <td className={td}>{tab === "opcr" ? userById(state, r.office.headId)?.last : `${r.p.office}${r.p.dept ? ` · ${r.p.dept}` : ""}`}</td>
                   <td className={td}>{r.tasks || "—"}</td>
-                  <td className={td}>{approved ? <Pill tone="green">Approved by OME · {fmtDate(r.form.approvedByOme)}</Pill> : empty ? <Pill>No tasks yet</Pill> : !ready(r.key) ? <Pill tone="amber">Waiting for confirm</Pill> : <Pill tone="blue">Ready for review</Pill>}</td>
+                  {/* Status is hidden while "Select all" is on: the ticked boxes already show what will be approved. */}
+                  {!allOn && <td className={td}>{approved ? <Pill tone="green">Approved · {fmtDate(r.form.approvedByOme)}</Pill> : empty ? <Pill>No tasks yet</Pill> : !ready(r.key) ? <Pill tone="amber">Waiting</Pill> : <Pill tone="red">Not approved</Pill>}</td>}
                   <td className={td}><Button size="sm" disabled={empty} onClick={() => (tab === "opcr" ? setViewOffice(r.key) : setViewPerson(r.key))}>View</Button></td>
                 </tr>
               );
